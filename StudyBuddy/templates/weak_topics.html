@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Weak Topics | StudyBuddy</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f1ff;
+            color: #30264b;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 30px 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            border-right: 1px solid #eee9f8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            color: #7047c8;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            margin: 5px 10px 45px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            padding: 14px;
+            border-radius: 10px;
+            color: #655c78;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #f0eaff;
+            color: #7047c8;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #eee9f8;
+            padding-top: 20px;
+        }
+
+        .main {
+            width: calc(100% - 245px);
+            margin-left: 245px;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+        }
+
+        .profile {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            background: #e5d9ff;
+            color: #7047c8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #7047c8, #a184e8);
+            color: white;
+            padding: 32px;
+            border-radius: 18px;
+            margin-bottom: 35px;
+        }
+
+        .banner p {
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .banner h2 {
+            font-size: 27px;
+            margin: 12px 0;
+        }
+
+        .banner .description {
+            font-size: 14px;
+            line-height: 1.7;
+            letter-spacing: 0;
+        }
+
+        .section-heading {
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+        }
+
+        .section-heading p {
+            color: #817891;
+            font-size: 13px;
+        }
+
+        .topic-list {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
+
+        .topic-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #eee9f8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
+        }
+
+        .subject-label {
+            display: inline-block;
+            background: #f0eaff;
+            color: #7047c8;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .topic-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .topic-card p {
+            color: #817891;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .topic-score {
+            text-align: right;
+            min-width: 135px;
+        }
+
+        .topic-score strong {
+            display: block;
+            color: #7047c8;
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .status-weak,
+        .status-good {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-weak {
+            background: #fff0e8;
+            color: #c66a36;
+        }
+
+        .status-good {
+            background: #e6f7ed;
+            color: #27834c;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 45px 25px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #eee9f8;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h2 {
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            color: #817891;
+            margin-bottom: 22px;
+            font-size: 14px;
+        }
+
+        .primary-button {
+            display: inline-block;
+            background: #7047c8;
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .primary-button:hover {
+            background: #5935a9;
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .logo {
+                font-size: 0;
+                margin: 5px auto 35px;
+            }
+
+            .logo::after {
+                content: "SB";
+                font-size: 22px;
+            }
+
+            .nav-links a {
+                font-size: 0;
+                text-align: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                width: calc(100% - 75px);
+                margin-left: 75px;
+                padding: 25px 18px;
+            }
+
+            .topic-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topic-score {
+                text-align: left;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            StudyBuddy
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="{{ url_for('dashboard') }}">▦ Overview</a>
+
+            <a href="{{ url_for('courses') }}">▣ My Courses</a>
+
+            <a href="{{ url_for('subjects') }}">✎ Practice Quizzes</a>
+
+            <a href="{{ url_for('weak_topics') }}" class="active">
+                ◈ Weak Topics
+            </a>
+
+            <a href="{{ url_for('ai_tutor') }}">✧ AI Tutor</a>
+
+            <a href="{{ url_for('chat_history') }}">▤ Chat History</a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <nav class="nav-links">
+
+                <a href="{{ url_for('profile') }}">⚙ My Profile</a>
+
+                <a href="{{ url_for('logout') }}">↪ Logout</a>
+
+            </nav>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <h1>Weak Topic Tracker</h1>
+
+            <a href="{{ url_for('profile') }}" class="profile">S</a>
+
+        </header>
+
+
+        <section class="banner">
+
+            <p>YOUR LEARNING ANALYSIS</p>
+
+            <h2>Identify. Practice. Improve.</h2>
+
+            <p class="description">
+                Track your topic-wise performance and discover
+                which areas need more attention.
+                Keep practising to improve your scores.
+            </p>
+
+        </section>
+
+
+        <section>
+
+            <div class="section-heading">
+
+                <h2>Your Topic Performance</h2>
+
+                <p>
+                    Your quiz results help identify topics
+                    that may require additional practice.
+                </p>
+
+            </div>
+
+
+            {% if topic_results %}
+
+            <div class="topic-list">
+
+                {% for topic in topic_results %}
+
+                <article class="topic-card">
+
+                    <div>
+
+                        <span class="subject-label">
+                            {{ topic["subject_name"] }}
+                        </span>
+
+                        <h3>{{ topic["topic"] }}</h3>
+
+                        <p>
+                            {{ topic["correct"] }} out of
+                            {{ topic["total"] }} correct answers
+                        </p>
+
+                    </div>
+
+
+                    <div class="topic-score">
+
+                        <strong>{{ topic["percentage"] }}%</strong>
+
+                        {% if topic["percentage"] < 60 %}
+
+                            <span class="status-weak">
+                                Needs Practice
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-good">
+                                Good Progress
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+
+            {% else %}
+
+            <section class="empty-state">
+
+                <div class="empty-icon">📚</div>
+
+                <h2>No Quiz Results Yet</h2>
+
+                <p>
+                    Complete a quiz to discover which topics
+                    need more practice.
+                </p>
+
+                <a class="primary-button"
+                   href="{{ url_for('subjects') }}">
+                    Start Your First Quiz →
+                </a>
+
+            </section>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

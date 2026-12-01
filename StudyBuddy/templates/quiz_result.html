@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quiz Results | StudyBuddy</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f1ff;
+            color: #30264b;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: white;
+            padding: 20px 6%;
+            border-bottom: 1px solid #eee9f8;
+        }
+
+        .brand {
+            color: #7047c8;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .main {
+            max-width: 950px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .result-banner {
+            background: linear-gradient(120deg, #7047c8, #a184e8);
+            color: white;
+            border-radius: 20px;
+            padding: 35px;
+            text-align: center;
+            margin-bottom: 35px;
+            box-shadow: 0 8px 25px rgba(112,71,200,0.15);
+        }
+
+        .eyebrow {
+            font-size: 13px;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .result-banner h1 {
+            font-size: 27px;
+            margin: 15px 0;
+        }
+
+        .score-circle {
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            background: white;
+            color: #7047c8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 25px auto;
+            font-size: 35px;
+            font-weight: 800;
+            border: 8px solid #e4d8ff;
+        }
+
+        .result-banner h2 {
+            font-size: 20px;
+        }
+
+        .result-banner > p:last-child {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .section-heading {
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 22px;
+        }
+
+        .section-heading p {
+            color: #817891;
+            font-size: 13px;
+        }
+
+        .topic-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .topic-card {
+            background: white;
+            padding: 22px 25px;
+            border-radius: 14px;
+            border: 1px solid #eee9f8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 15px rgba(60,40,100,0.04);
+        }
+
+        .topic-card h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .topic-card p {
+            color: #817891;
+            font-size: 13px;
+        }
+
+        .topic-score {
+            text-align: right;
+            min-width: 120px;
+        }
+
+        .topic-score strong {
+            display: block;
+            color: #7047c8;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .status-weak,
+        .status-good {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-weak {
+            background: #fff0e8;
+            color: #c66a36;
+        }
+
+        .status-good {
+            background: #e6f7ed;
+            color: #27834c;
+        }
+
+        .empty-topics {
+            background: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 14px;
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin: 30px 0 45px;
+        }
+
+        .action-button {
+            display: inline-block;
+            padding: 13px 19px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .primary-button {
+            background: #7047c8;
+            color: white;
+        }
+
+        .secondary-button {
+            background: white;
+            color: #7047c8;
+            border: 1px solid #ded2f8;
+        }
+
+        .action-button:hover {
+            opacity: 0.85;
+        }
+
+        @media (max-width: 600px) {
+            .result-banner {
+                padding: 25px 18px;
+            }
+
+            .topic-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topic-score {
+                text-align: left;
+            }
+
+            .action-row {
+                flex-direction: column;
+            }
+
+            .action-button {
+                text-align: center;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <a class="brand" href="{{ url_for('dashboard') }}">
+        StudyBuddy
+    </a>
+
+</header>
+
+
+<main class="main">
+
+    <!-- RESULT SUMMARY -->
+
+    <section class="result-banner">
+
+        <p class="eyebrow">✓ QUIZ COMPLETED</p>
+
+        <h1>{{ attempt["subject_name"] }}</h1>
+
+        <div class="score-circle">
+            {{ attempt["percentage"] }}%
+        </div>
+
+        <h2>
+            You scored {{ attempt["score"] }}
+            out of {{ attempt["total_questions"] }}
+        </h2>
+
+        <p>
+            Great effort! Review your topic-wise performance
+            and identify areas where you can improve.
+        </p>
+
+    </section>
+
+
+    <!-- TOPIC PERFORMANCE -->
+
+    <section>
+
+        <div class="section-heading">
+
+            <h2>Topic-wise Performance</h2>
+
+            <p>
+                Understand your strengths and topics that need more practice.
+            </p>
+
+        </div>
+
+
+        <div class="topic-list">
+
+            {% for topic in topic_results %}
+
+            <article class="topic-card">
+
+                <div>
+
+                    <h3>{{ topic["topic"] }}</h3>
+
+                    <p>
+                        {{ topic["correct"] }} out of
+                        {{ topic["total"] }} correct answers
+                    </p>
+
+                </div>
+
+
+                <div class="topic-score">
+
+                    <strong>{{ topic["percentage"] }}%</strong>
+
+                    {% if topic["percentage"] < 60 %}
+
+                        <span class="status-weak">
+                            Needs Practice
+                        </span>
+
+                    {% else %}
+
+                        <span class="status-good">
+                            Good Progress
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <div class="empty-topics">
+                <p>No topic performance data available.</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="action-row">
+
+        <a class="action-button primary-button"
+           href="{{ url_for('subjects') }}">
+            Try Another Quiz →
+        </a>
+
+        <a class="action-button secondary-button"
+           href="{{ url_for('weak_topics') }}">
+            View Weak Topics
+        </a>
+
+        <a class="action-button secondary-button"
+           href="{{ url_for('dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+</html>

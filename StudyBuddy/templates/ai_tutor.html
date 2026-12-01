@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Tutor | StudyBuddy</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f1ff;
+            color: #30264b;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 30px 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            border-right: 1px solid #eee9f8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            color: #7047c8;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            margin: 5px 10px 45px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            padding: 14px;
+            border-radius: 10px;
+            color: #655c78;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #f0eaff;
+            color: #7047c8;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #eee9f8;
+            padding-top: 20px;
+        }
+
+        .main {
+            width: calc(100% - 245px);
+            margin-left: 245px;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+        }
+
+        .profile {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            background: #e5d9ff;
+            color: #7047c8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #7047c8, #a184e8);
+            color: white;
+            padding: 32px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+        }
+
+        .banner .eyebrow {
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .banner h2 {
+            font-size: 27px;
+            margin: 12px 0;
+        }
+
+        .banner .description {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .history-link {
+            display: inline-block;
+            margin-bottom: 22px;
+            color: #7047c8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .ai-card,
+        .ai-answer {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid #eee9f8;
+            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
+            margin-bottom: 25px;
+        }
+
+        .ai-card h2,
+        .ai-answer h2 {
+            font-size: 20px;
+            margin-bottom: 23px;
+        }
+
+        .ai-card label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .ai-card input,
+        .ai-card textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #e4dcef;
+            border-radius: 9px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            margin-bottom: 22px;
+            outline: none;
+        }
+
+        .ai-card input:focus,
+        .ai-card textarea:focus {
+            border-color: #7047c8;
+            box-shadow: 0 0 0 3px rgba(112,71,200,0.1);
+        }
+
+        .ai-card textarea {
+            resize: vertical;
+            min-height: 130px;
+        }
+
+        .ai-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .primary-button,
+        .secondary-button {
+            padding: 13px 20px;
+            border-radius: 9px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .primary-button {
+            background: #7047c8;
+            color: white;
+        }
+
+        .primary-button:hover {
+            background: #5935a9;
+        }
+
+        .secondary-button {
+            background: #f0eaff;
+            color: #7047c8;
+        }
+
+        #loadingMessage {
+            margin-top: 20px;
+            color: #7047c8;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .ai-error {
+            background: #fff0ee;
+            color: #bd443b;
+            padding: 14px;
+            border-radius: 9px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .answer-content {
+            background: #faf8ff;
+            padding: 22px;
+            border-radius: 12px;
+            line-height: 1.8;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .answer-content h1,
+        .answer-content h2,
+        .answer-content h3 {
+            color: #5935a9;
+            margin: 18px 0 10px;
+        }
+
+        .answer-content p {
+            margin-bottom: 13px;
+        }
+
+        .answer-content pre {
+            background: #eee9f8;
+            padding: 15px;
+            border-radius: 9px;
+            overflow-x: auto;
+        }
+
+        .answer-content code {
+            font-family: Consolas, monospace;
+        }
+
+        #copyAnswer {
+            margin-top: 18px;
+        }
+
+        #copyMessage {
+            color: #27834c;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .logo {
+                font-size: 0;
+                margin: 5px auto 35px;
+            }
+
+            .logo::after {
+                content: "SB";
+                font-size: 22px;
+            }
+
+            .nav-links a {
+                font-size: 0;
+                text-align: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                width: calc(100% - 75px);
+                margin-left: 75px;
+                padding: 25px 18px;
+            }
+
+            .ai-card,
+            .ai-answer {
+                padding: 20px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            StudyBuddy
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="{{ url_for('dashboard') }}">▦ Overview</a>
+
+            <a href="{{ url_for('courses') }}">▣ My Courses</a>
+
+            <a href="{{ url_for('subjects') }}">✎ Practice Quizzes</a>
+
+            <a href="{{ url_for('weak_topics') }}">◈ Weak Topics</a>
+
+            <a href="{{ url_for('ai_tutor') }}" class="active">
+                ✧ AI Tutor
+            </a>
+
+            <a href="{{ url_for('chat_history') }}">▤ Chat History</a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <nav class="nav-links">
+
+                <a href="{{ url_for('profile') }}">⚙ My Profile</a>
+
+                <a href="{{ url_for('logout') }}">↪ Logout</a>
+
+            </nav>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <h1>AI Learning Assistant</h1>
+
+            <a href="{{ url_for('profile') }}" class="profile">S</a>
+
+        </header>
+
+
+        <section class="banner">
+
+            <p class="eyebrow">YOUR PERSONAL AI ASSISTANT</p>
+
+            <h2>Learn Smarter with StudyBuddy AI!</h2>
+
+            <p class="description">
+                Ask questions, understand difficult concepts
+                and get simple explanations to support your learning.
+            </p>
+
+        </section>
+
+
+        <a href="{{ url_for('chat_history') }}" class="history-link">
+            ◷ View Previous Conversations →
+        </a>
+
+
+        <!-- QUESTION FORM -->
+
+        <section class="ai-card">
+
+            <h2>✧ Ask Your Doubt</h2>
+
+            <form method="POST" id="aiTutorForm">
+
+                <label for="topic">
+                    Subject or Topic
+                </label>
+
+                <input
+                    type="text"
+                    id="topic"
+                    name="topic"
+                    value="{{ topic }}"
+                    placeholder="Example: Data Structures"
+                    required
+                >
+
+                <label for="question">
+                    Your Question
+                </label>
+
+                <textarea
+                    id="question"
+                    name="question"
+                    rows="5"
+                    maxlength="1000"
+                    placeholder="Type your question here..."
+                    required
+                >{{ question }}</textarea>
+
+
+                <div class="ai-buttons">
+
+                    <button type="submit"
+                            class="primary-button"
+                            id="askButton">
+                        Ask StudyBuddy →
+                    </button>
+
+                    <button type="reset"
+                            class="secondary-button">
+                        Clear Question
+                    </button>
+
+                </div>
+
+
+                <p id="loadingMessage" style="display:none;">
+                    ✧ StudyBuddy is preparing your answer. Please wait...
+                </p>
+
+            </form>
+
+
+            {% if error %}
+
+                <div class="ai-error">
+                    {{ error }}
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- AI ANSWER -->
+
+        {% if answer %}
+
+        <section class="ai-answer">
+
+            <h2>✧ AI Explanation</h2>
+
+            <div class="answer-content" id="answerContent">
+                {{ answer | safe }}
+            </div>
+
+            <button type="button"
+                    id="copyAnswer"
+                    class="primary-button">
+                Copy Answer
+            </button>
+
+            <p id="copyMessage" style="display:none;">
+                Answer copied successfully!
+            </p>
+
+        </section>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

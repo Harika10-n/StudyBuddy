@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | StudyBuddy</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="{{ url_for('static', filename='script.js') }}"
+            defer></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f5f1ff;
+            font-family: Arial, sans-serif;
+            color: #30264b;
+        }
+
+        .site-header {
+            height: 75px;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 7%;
+            border-bottom: 1px solid #eee9f8;
+        }
+
+        .brand {
+            color: #7047c8;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .header-link {
+            color: #7047c8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 11px 18px;
+            border: 1px solid #7047c8;
+            border-radius: 9px;
+        }
+
+        .header-link:hover {
+            background: #f0eaff;
+        }
+
+        .auth-container {
+            min-height: calc(100vh - 75px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 18px;
+        }
+
+        .auth-card {
+            background: white;
+            width: 100%;
+            max-width: 440px;
+            padding: 38px;
+            border-radius: 20px;
+            border: 1px solid #eee9f8;
+            box-shadow: 0 12px 35px rgba(60,40,100,0.08);
+        }
+
+        .auth-icon {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, #7047c8, #a184e8);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 18px;
+            font-size: 23px;
+            font-weight: 800;
+            margin: 0 auto 22px;
+        }
+
+        .auth-card h1 {
+            text-align: center;
+            font-size: 25px;
+            margin-bottom: 10px;
+            color: #49366f;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: #9389a5;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .message {
+            background: #fff1f1;
+            color: #bd4141;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        form label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #49366f;
+            margin-bottom: 9px;
+        }
+
+        form input,
+        form select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #e4ddef;
+            border-radius: 9px;
+            background: #fdfcff;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 20px;
+            color: #30264b;
+        }
+
+        form input:focus,
+        form select:focus {
+            border-color: #8b65d5;
+            box-shadow: 0 0 0 3px rgba(112,71,200,0.1);
+        }
+
+        .password-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .password-heading a {
+            color: #7047c8;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .password-field {
+            position: relative;
+        }
+
+        .password-field input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            border: none;
+            background: transparent;
+            color: #7047c8;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .primary-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(120deg, #7047c8, #906bd9);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: 0.2s;
+        }
+
+        .primary-button:hover {
+            background: #5935a9;
+        }
+
+        .auth-footer {
+            text-align: center;
+            font-size: 13px;
+            color: #827891;
+            margin-top: 25px;
+        }
+
+        .auth-footer a {
+            color: #7047c8;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 28px 22px;
+            }
+
+            .site-header {
+                padding: 0 5%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header class="site-header">
+
+        <a class="brand" href="/">
+            StudyBuddy
+        </a>
+
+        <a class="header-link" href="{{ url_for('register') }}">
+            Create Account
+        </a>
+
+    </header>
+
+
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+            <div class="auth-icon">SB</div>
+
+            <h1>Welcome Back!</h1>
+
+            <p class="auth-subtitle">
+                Sign in to continue your learning journey.
+            </p>
+
+
+            {% for message in get_flashed_messages() %}
+
+                <div class="message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <label for="role">
+                    Login As
+                </label>
+
+                <select id="role" name="role" required>
+
+                    <option value="">Select Account Type</option>
+
+                    <option value="student">Student</option>
+
+                    <option value="admin">Admin</option>
+
+                </select>
+
+
+                <label for="email">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+
+
+                <div class="password-heading">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <a href="{{ url_for('forgot_password') }}">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+
+                <div class="password-field">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        class="toggle-password"
+                        type="button"
+                        data-target="password"
+                        aria-label="Show password"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+
+                <button class="primary-button" type="submit">
+                    Login →
+                </button>
+
+            </form>
+
+
+            <p class="auth-footer">
+
+                Don't have an account?
+
+                <a href="{{ url_for('register') }}">
+                    Register now
+                </a>
+
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

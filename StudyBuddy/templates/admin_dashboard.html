@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | StudyBuddy</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f1ff;
+            color: #30264b;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 30px 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            border-right: 1px solid #eee9f8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            color: #7047c8;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+            margin: 5px 10px 45px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            padding: 14px;
+            border-radius: 10px;
+            color: #655c78;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #f0eaff;
+            color: #7047c8;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #eee9f8;
+            padding-top: 20px;
+        }
+
+        .main {
+            width: calc(100% - 245px);
+            margin-left: 245px;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+        }
+
+        .admin-badge {
+            background: #e9dfff;
+            color: #7047c8;
+            padding: 11px 17px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(120deg, #7047c8, #a184e8);
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            margin-bottom: 32px;
+        }
+
+        .welcome-banner .eyebrow {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        .welcome-banner h2 {
+            font-size: 28px;
+            margin: 13px 0;
+        }
+
+        .welcome-banner p {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin: 30px 0 18px;
+            color: #49366f;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            border: 1px solid #eee9f8;
+            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
+        }
+
+        .stat-card h3 {
+            color: #7047c8;
+            font-size: 29px;
+            margin: 0 0 10px;
+        }
+
+        .stat-card p {
+            color: #827891;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #eee9f8;
+            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
+            margin-bottom: 25px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 450px;
+        }
+
+        th {
+            background: #f3edff;
+            color: #6042a1;
+            text-align: left;
+            padding: 16px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 17px 16px;
+            border-bottom: 1px solid #eee9f8;
+            color: #655c78;
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .subject-card {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            border: 1px solid #eee9f8;
+            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
+        }
+
+        .subject-card h3 {
+            color: #7047c8;
+            margin-top: 0;
+            margin-bottom: 18px;
+        }
+
+        .subject-card p {
+            color: #827891;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .subject-card strong {
+            color: #49366f;
+        }
+
+        .student-item {
+            padding: 20px 0;
+            border-bottom: 1px solid #eee9f8;
+        }
+
+        .student-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-item h3 {
+            color: #7047c8;
+            font-size: 16px;
+            margin: 0 0 8px;
+        }
+
+        .student-item p {
+            color: #827891;
+            font-size: 13px;
+            margin: 7px 0;
+        }
+
+        .student-item strong {
+            color: #49366f;
+        }
+
+        .empty-message {
+            color: #827891;
+            font-size: 14px;
+            padding: 12px 0;
+        }
+
+        @media (max-width: 1000px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .logo {
+                font-size: 0;
+                margin: 5px auto 35px;
+            }
+
+            .logo::after {
+                content: "SB";
+                font-size: 22px;
+            }
+
+            .nav-links a {
+                font-size: 0;
+                text-align: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                width: calc(100% - 75px);
+                margin-left: 75px;
+                padding: 25px 15px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-banner {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <a href="{{ url_for('admin_dashboard') }}" class="logo">
+            StudyBuddy Admin
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="{{ url_for('admin_dashboard') }}" class="active">
+                ▦ Admin Overview
+            </a>
+
+            <a href="{{ url_for('dashboard') }}">
+                ▣ Student Dashboard
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <nav class="nav-links">
+
+                <a href="{{ url_for('logout') }}">
+                    ↪ Logout
+                </a>
+
+            </nav>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <h1>Admin Dashboard</h1>
+
+            <span class="admin-badge">
+                Administrator
+            </span>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+
+        <section class="welcome-banner">
+
+            <p class="eyebrow">ADMINISTRATION PANEL</p>
+
+            <h2>Welcome to StudyBuddy Admin</h2>
+
+            <p>
+                Monitor student participation, course enrolments,
+                subject activity and overall learning performance
+                from one place.
+            </p>
+
+        </section>
+
+
+        <!-- PLATFORM OVERVIEW -->
+
+        <h2 class="section-title">Platform Overview</h2>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <h3>{{ total_students }}</h3>
+
+                <p>Total Students</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <h3>{{ total_subjects }}</h3>
+
+                <p>Total Subjects</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <h3>{{ total_quiz_attempts }}</h3>
+
+                <p>Total Quiz Attempts</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <h3>{{ average_score }}%</h3>
+
+                <p>Average Quiz Score</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- COURSE ENROLMENT -->
+
+        <h2 class="section-title">
+            Course-wise Enrolment Statistics
+        </h2>
+
+        <section class="card">
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Course Name</th>
+                            <th>Enrolled Students</th>
+                            <th>Completed Students</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for course in course_stats %}
+
+                        <tr>
+
+                            <td>{{ course.course_name }}</td>
+
+                            <td>{{ course.enrolled_students }}</td>
+
+                            <td>{{ course.completed_students }}</td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="3">
+                                No course enrolment data available.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- SUBJECT PARTICIPATION -->
+
+        <h2 class="section-title">
+            Subject-wise Participation
+        </h2>
+
+        <section class="features">
+
+            {% for subject in subject_stats %}
+
+            <div class="subject-card">
+
+                <h3>{{ subject.subject_name }}</h3>
+
+                <p>
+                    Students Participated:
+                    <strong>{{ subject.student_count }}</strong>
+                </p>
+
+                <p>
+                    Total Quiz Attempts:
+                    <strong>{{ subject.attempt_count }}</strong>
+                </p>
+
+            </div>
+
+            {% else %}
+
+            <div class="card">
+                <p class="empty-message">
+                    No subject participation data available.
+                </p>
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+
+        <!-- STUDENT PERFORMANCE -->
+
+        <h2 class="section-title">
+            Student Performance
+        </h2>
+
+        <section class="card">
+
+            {% for student in student_performance %}
+
+            <div class="student-item">
+
+                <h3>{{ student.name }}</h3>
+
+                <p>{{ student.email }}</p>
+
+                <p>
+                    Quiz Attempts:
+                    <strong>{{ student.attempt_count }}</strong>
+                </p>
+
+                <p>
+                    Average Score:
+                    <strong>{{ student.average_score or 0 }}%</strong>
+                </p>
+
+            </div>
+
+            {% else %}
+
+            <p class="empty-message">
+                No student quiz activity available.
+            </p>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

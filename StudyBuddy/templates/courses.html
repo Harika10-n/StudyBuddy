@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Courses | StudyBuddy</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #f5f1ff;
+            color: #30264b;
+            font-family: Arial, sans-serif;
+        }
+
+        .course-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .course-sidebar {
+            width: 245px;
+            background: white;
+            padding: 30px 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #eee9f8;
+        }
+
+        .course-logo {
+            color: #7047c8;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            margin: 5px 10px 45px;
+        }
+
+        .course-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .course-nav a {
+            padding: 14px;
+            border-radius: 10px;
+            color: #655c78;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            gap: 13px;
+            align-items: center;
+        }
+
+        .course-nav a:hover,
+        .course-nav a.active {
+            background: #f0eaff;
+            color: #7047c8;
+        }
+
+        .course-nav span {
+            font-size: 19px;
+        }
+
+        .course-sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #eee9f8;
+            padding-top: 20px;
+        }
+
+        /* Main content */
+
+        .course-main {
+            width: calc(100% - 245px);
+            margin-left: 245px;
+            padding: 35px 40px;
+        }
+
+        .course-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .course-topbar h1 {
+            font-size: 25px;
+        }
+
+        .course-profile {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            background: #e5d9ff;
+            color: #7047c8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        /* Welcome banner */
+
+        .course-banner {
+            background: linear-gradient(120deg, #7047c8, #a184e8);
+            color: white;
+            padding: 32px;
+            border-radius: 18px;
+            margin-bottom: 35px;
+            box-shadow: 0 8px 25px rgba(112, 71, 200, 0.15);
+        }
+
+        .course-banner p {
+            font-size: 13px;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .course-banner h2 {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .course-banner .banner-description {
+            font-size: 14px;
+            line-height: 1.7;
+            letter-spacing: 0;
+            margin: 0;
+        }
+
+        /* Course heading */
+
+        .course-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .course-heading h2 {
+            font-size: 21px;
+        }
+
+        .course-heading p {
+            color: #8b829c;
+            font-size: 13px;
+        }
+
+        /* Course cards */
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .course-card {
+            background: white;
+            padding: 26px;
+            border-radius: 16px;
+            border: 1px solid #eee9f8;
+            box-shadow: 0 5px 20px rgba(60, 40, 100, 0.04);
+            transition: 0.2s;
+        }
+
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(60, 40, 100, 0.09);
+        }
+
+        .course-card:nth-child(4n+1) {
+            border-top: 5px solid #7952d6;
+        }
+
+        .course-card:nth-child(4n+2) {
+            border-top: 5px solid #a78bfa;
+        }
+
+        .course-card:nth-child(4n+3) {
+            border-top: 5px solid #c084fc;
+        }
+
+        .course-card:nth-child(4n) {
+            border-top: 5px solid #8b72df;
+        }
+
+        .course-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f0eaff;
+            color: #7047c8;
+            border-radius: 13px;
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .course-card h3 {
+            font-size: 19px;
+            margin-bottom: 12px;
+            color: #30264b;
+        }
+
+        .course-card > p {
+            font-size: 13px;
+            color: #817891;
+            line-height: 1.7;
+            margin-bottom: 17px;
+        }
+
+        .enrollment-count {
+            background: #f5f1ff;
+            color: #7047c8 !important;
+            display: inline-block;
+            padding: 8px 11px;
+            border-radius: 7px;
+            font-weight: 600;
+            margin-bottom: 17px !important;
+        }
+
+        .course-status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        .enrolled-status {
+            background: #eee8ff;
+            color: #7047c8;
+        }
+
+        .completed-status {
+            background: #e6f7ed;
+            color: #27834c;
+        }
+
+        .course-button {
+            display: inline-block;
+            padding: 12px 17px;
+            border: none;
+            background: #7047c8;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .course-button:hover {
+            background: #5935a9;
+        }
+
+        .course-card form {
+            margin: 0;
+        }
+
+        .course-note {
+            font-size: 12px !important;
+            color: #8b829c !important;
+        }
+
+        .empty-courses {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        .empty-courses p {
+            color: #817891;
+            margin-top: 12px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 850px) {
+            .course-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 750px) {
+            .course-sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .course-logo {
+                font-size: 0;
+                margin: 5px auto 35px;
+            }
+
+            .course-logo::after {
+                content: "SB";
+                font-size: 22px;
+            }
+
+            .course-nav a {
+                justify-content: center;
+                font-size: 0;
+                padding: 14px 5px;
+            }
+
+            .course-nav span {
+                font-size: 20px;
+            }
+
+            .course-main {
+                width: calc(100% - 75px);
+                margin-left: 75px;
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .course-topbar h1 {
+                font-size: 19px;
+            }
+
+            .course-banner {
+                padding: 23px;
+            }
+
+            .course-banner h2 {
+                font-size: 23px;
+            }
+
+            .course-card {
+                padding: 21px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="course-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="course-sidebar">
+
+        <a href="{{ url_for('dashboard') }}" class="course-logo">
+            StudyBuddy
+        </a>
+
+        <nav class="course-nav">
+
+            <a href="{{ url_for('dashboard') }}">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="{{ url_for('courses') }}" class="active">
+                <span>▣</span> My Courses
+            </a>
+
+            <a href="{{ url_for('subjects') }}">
+                <span>✎</span> Practice Quizzes
+            </a>
+
+            <a href="{{ url_for('weak_topics') }}">
+                <span>◈</span> Weak Topics
+            </a>
+
+            <a href="{{ url_for('ai_tutor') }}">
+                <span>✧</span> AI Tutor
+            </a>
+
+            <a href="{{ url_for('chat_history') }}">
+                <span>▤</span> Chat History
+            </a>
+
+        </nav>
+
+        <div class="course-sidebar-bottom">
+
+            <nav class="course-nav">
+
+                <a href="{{ url_for('profile') }}">
+                    <span>⚙</span> My Profile
+                </a>
+
+                <a href="{{ url_for('logout') }}">
+                    <span>↪</span> Logout
+                </a>
+
+            </nav>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="course-main">
+
+        <header class="course-topbar">
+
+            <h1>Explore Courses</h1>
+
+            <a href="{{ url_for('profile') }}"
+               class="course-profile">
+                S
+            </a>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+
+        <section class="course-banner">
+
+            <p>GROW YOUR KNOWLEDGE</p>
+
+            <h2>Discover Your Next Learning Journey!</h2>
+
+            <p class="banner-description">
+                Explore subjects, enrol in courses and improve
+                your skills through interactive learning activities.
+            </p>
+
+        </section>
+
+
+        <!-- COURSE LIST -->
+
+        <section>
+
+            <div class="course-heading">
+
+                <h2>Available Courses</h2>
+
+                <p>Choose a course to get started</p>
+
+            </div>
+
+
+            <div class="course-grid">
+
+                {% for course in courses %}
+
+                <div class="course-card">
+
+                    <div class="course-icon">▣</div>
+
+                    <h3>{{ course.course_name }}</h3>
+
+                    <p>{{ course.description }}</p>
+
+                    <p class="enrollment-count">
+                        Students Enrolled: {{ course.enrolled_count }}
+                    </p>
+
+
+                    {% if course.status %}
+
+                        {% if course.status == "Completed" %}
+
+                            <div>
+                                <span class="course-status completed-status">
+                                    ✓ Completed
+                                </span>
+                            </div>
+
+                        {% else %}
+
+                            <div>
+                                <span class="course-status enrolled-status">
+                                    ✓ Enrolled
+                                </span>
+                            </div>
+
+                        {% endif %}
+
+                        {% if course.subject_id %}
+
+                            <a class="course-button"
+                               href="{{ url_for('take_quiz', subject_id=course.subject_id) }}">
+                                Start Learning →
+                            </a>
+
+                        {% else %}
+
+                            <p class="course-note">
+                                Learning activities for this course
+                                are coming soon.
+                            </p>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <form method="POST"
+                              action="{{ url_for('enroll_course', course_id=course.id) }}">
+
+                            <button type="submit" class="course-button">
+                                Register for Course →
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-courses">
+
+                    <h3>No Courses Available</h3>
+
+                    <p>
+                        There are currently no courses to display.
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

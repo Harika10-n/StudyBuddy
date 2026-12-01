@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Chat History | StudyBuddy</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f1ff;
+            color: #30264b;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 30px 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            border-right: 1px solid #eee9f8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            color: #7047c8;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            margin: 5px 10px 45px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            padding: 14px;
+            border-radius: 10px;
+            color: #655c78;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #f0eaff;
+            color: #7047c8;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #eee9f8;
+            padding-top: 20px;
+        }
+
+        .main {
+            width: calc(100% - 245px);
+            margin-left: 245px;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+        }
+
+        .profile {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            background: #e5d9ff;
+            color: #7047c8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #7047c8, #a184e8);
+            color: white;
+            padding: 32px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+        }
+
+        .banner p {
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .banner h2 {
+            font-size: 27px;
+            margin: 12px 0;
+        }
+
+        .banner .description {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .history-count {
+            background: white;
+            padding: 20px 23px;
+            border-radius: 13px;
+            margin-bottom: 25px;
+            border: 1px solid #eee9f8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-count h3 {
+            font-size: 16px;
+        }
+
+        .count-number {
+            background: #f0eaff;
+            color: #7047c8;
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-weight: 800;
+        }
+
+        .chat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #eee9f8;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
+        }
+
+        .chat-card h2 {
+            font-size: 19px;
+            color: #7047c8;
+            margin-bottom: 18px;
+        }
+
+        .chat-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #817891;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 9px;
+        }
+
+        .question-box {
+            background: #f7f3ff;
+            padding: 15px;
+            border-radius: 9px;
+            line-height: 1.7;
+            font-size: 14px;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .answer-box {
+            background: #faf9fd;
+            border: 1px solid #eee9f8;
+            padding: 18px;
+            border-radius: 10px;
+            line-height: 1.8;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .answer-box h1,
+        .answer-box h2,
+        .answer-box h3 {
+            color: #5935a9;
+            margin: 15px 0 10px;
+        }
+
+        .answer-box pre {
+            background: #eee9f8;
+            padding: 13px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        .chat-date {
+            margin-top: 17px;
+            color: #9990a8;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 45px 25px;
+            text-align: center;
+            border-radius: 16px;
+            border: 1px solid #eee9f8;
+        }
+
+        .empty-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            color: #817891;
+            margin: 12px 0 22px;
+            font-size: 14px;
+        }
+
+        .primary-button {
+            display: inline-block;
+            background: #7047c8;
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .primary-button:hover {
+            background: #5935a9;
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .logo {
+                font-size: 0;
+                margin: 5px auto 35px;
+            }
+
+            .logo::after {
+                content: "SB";
+                font-size: 22px;
+            }
+
+            .nav-links a {
+                font-size: 0;
+                text-align: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                width: calc(100% - 75px);
+                margin-left: 75px;
+                padding: 25px 18px;
+            }
+
+            .chat-card {
+                padding: 19px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            StudyBuddy
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="{{ url_for('dashboard') }}">▦ Overview</a>
+
+            <a href="{{ url_for('courses') }}">▣ My Courses</a>
+
+            <a href="{{ url_for('subjects') }}">✎ Practice Quizzes</a>
+
+            <a href="{{ url_for('weak_topics') }}">◈ Weak Topics</a>
+
+            <a href="{{ url_for('ai_tutor') }}">✧ AI Tutor</a>
+
+            <a href="{{ url_for('chat_history') }}" class="active">
+                ▤ Chat History
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <nav class="nav-links">
+
+                <a href="{{ url_for('profile') }}">⚙ My Profile</a>
+
+                <a href="{{ url_for('logout') }}">↪ Logout</a>
+
+            </nav>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <h1>Chat History</h1>
+
+            <a href="{{ url_for('profile') }}" class="profile">S</a>
+
+        </header>
+
+
+        <section class="banner">
+
+            <p>YOUR AI LEARNING JOURNEY</p>
+
+            <h2>Previous Conversations</h2>
+
+            <p class="description">
+                Revisit your previous questions and AI explanations
+                whenever you need them.
+            </p>
+
+        </section>
+
+
+        <section class="history-count">
+
+            <h3>Saved Conversations</h3>
+
+            <span class="count-number">
+                {{ chats|length }} Chats
+            </span>
+
+        </section>
+
+
+        {% if chats %}
+
+            {% for chat in chats %}
+
+            <article class="chat-card">
+
+                <h2>✧ {{ chat.topic }}</h2>
+
+                <p class="chat-label">Your Question</p>
+
+                <div class="question-box">
+                    {{ chat.question }}
+                </div>
+
+                <p class="chat-label">AI Explanation</p>
+
+                <div class="answer-box">
+                    {{ chat.answer | safe }}
+                </div>
+
+                <p class="chat-date">
+                    ◷ {{ chat.created_at }}
+                </p>
+
+            </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <section class="empty-state">
+
+                <div class="empty-icon">💬</div>
+
+                <h2>No Chat History Yet</h2>
+
+                <p>
+                    Your saved AI Tutor conversations will appear here.
+                    Ask your first question to get started.
+                </p>
+
+                <a href="{{ url_for('ai_tutor') }}"
+                   class="primary-button">
+                    Ask AI Tutor →
+                </a>
+
+            </section>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+</body>
+</html>

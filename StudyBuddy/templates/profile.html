@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | StudyBuddy</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f1ff;
+            color: #30264b;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 30px 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            border-right: 1px solid #eee9f8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            color: #7047c8;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            margin: 5px 10px 45px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            padding: 14px;
+            border-radius: 10px;
+            color: #655c78;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #f0eaff;
+            color: #7047c8;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #eee9f8;
+            padding-top: 20px;
+        }
+
+        .main {
+            width: calc(100% - 245px);
+            margin-left: 245px;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+        }
+
+        .profile-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            background: #e5d9ff;
+            color: #7047c8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #7047c8, #a184e8);
+            color: white;
+            padding: 32px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+        }
+
+        .banner p {
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .banner h2 {
+            font-size: 27px;
+            margin: 12px 0;
+        }
+
+        .banner .description {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .profile-card {
+            background: white;
+            border: 1px solid #eee9f8;
+            border-radius: 18px;
+            padding: 35px;
+            max-width: 750px;
+            margin: 0 auto;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7047c8, #a184e8);
+            color: white;
+            font-size: 38px;
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 5px 15px rgba(112,71,200,0.2);
+        }
+
+        .profile-card h2 {
+            font-size: 23px;
+            margin: 10px 0;
+        }
+
+        .profile-subtitle {
+            color: #9389a5;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .details-heading {
+            text-align: left;
+            font-size: 16px;
+            margin: 25px 0 15px;
+            color: #49366f;
+        }
+
+        .profile-details {
+            text-align: left;
+            border: 1px solid #eee9f8;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 19px 20px;
+            border-bottom: 1px solid #eee9f8;
+        }
+
+        .profile-row:last-child {
+            border-bottom: none;
+        }
+
+        .profile-row span {
+            color: #827891;
+            font-size: 13px;
+        }
+
+        .profile-row strong {
+            color: #49366f;
+            font-size: 14px;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .primary-link {
+            display: inline-block;
+            background: #7047c8;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .primary-link:hover {
+            background: #5935a9;
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .logo {
+                font-size: 0;
+                margin: 5px auto 35px;
+            }
+
+            .logo::after {
+                content: "SB";
+                font-size: 22px;
+            }
+
+            .nav-links a {
+                font-size: 0;
+                text-align: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                width: calc(100% - 75px);
+                margin-left: 75px;
+                padding: 25px 15px;
+            }
+
+            .profile-card {
+                padding: 22px 15px;
+            }
+
+            .profile-row {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .profile-row strong {
+                text-align: left;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            StudyBuddy
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="{{ url_for('dashboard') }}">▦ Overview</a>
+
+            <a href="{{ url_for('courses') }}">▣ My Courses</a>
+
+            <a href="{{ url_for('subjects') }}">✎ Practice Quizzes</a>
+
+            <a href="{{ url_for('weak_topics') }}">◈ Weak Topics</a>
+
+            <a href="{{ url_for('ai_tutor') }}">✧ AI Tutor</a>
+
+            <a href="{{ url_for('chat_history') }}">▤ Chat History</a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <nav class="nav-links">
+
+                <a href="{{ url_for('profile') }}" class="active">
+                    ⚙ My Profile
+                </a>
+
+                <a href="{{ url_for('logout') }}">↪ Logout</a>
+
+            </nav>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <h1>My Profile</h1>
+
+            <a href="{{ url_for('profile') }}" class="profile-icon">
+                {{ user["name"][0]|upper }}
+            </a>
+
+        </header>
+
+
+        <section class="banner">
+
+            <p>YOUR ACCOUNT</p>
+
+            <h2>Personal Profile</h2>
+
+            <p class="description">
+                View your account information and StudyBuddy membership details.
+            </p>
+
+        </section>
+
+
+        <section class="profile-card">
+
+            <div class="profile-avatar">
+                {{ user["name"][0]|upper }}
+            </div>
+
+            <h2>{{ user["name"] }}</h2>
+
+            <p class="profile-subtitle">
+                StudyBuddy Student
+            </p>
+
+            <h3 class="details-heading">
+                Personal Information
+            </h3>
+
+            <div class="profile-details">
+
+                <div class="profile-row">
+
+                    <span>Full Name</span>
+
+                    <strong>{{ user["name"] }}</strong>
+
+                </div>
+
+
+                <div class="profile-row">
+
+                    <span>Email Address</span>
+
+                    <strong>{{ user["email"] }}</strong>
+
+                </div>
+
+
+                <div class="profile-row">
+
+                    <span>Account Created</span>
+
+                    <strong>{{ user["created_at"] }}</strong>
+
+                </div>
+
+            </div>
+
+
+            <a class="primary-link"
+               href="{{ url_for('dashboard') }}">
+                ← Back to Dashboard
+            </a>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

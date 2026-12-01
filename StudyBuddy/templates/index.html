@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StudyBuddy - AI Personalized Learning</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #faf8ff;
+            color: #30264b;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            height: 78px;
+            background: white;
+            padding: 0 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee9f8;
+        }
+
+        .brand {
+            font-size: 27px;
+            font-weight: 800;
+            color: #7047c8;
+            text-decoration: none;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-actions a {
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .login-link {
+            color: #7047c8;
+            padding: 11px 18px;
+        }
+
+        .register-link {
+            background: #7047c8;
+            color: white;
+            padding: 12px 21px;
+            border-radius: 9px;
+        }
+
+        .register-link:hover {
+            background: #5935a9;
+        }
+
+        /* HERO SECTION */
+
+        .hero {
+            padding: 85px 8%;
+            background: linear-gradient(120deg, #f0eaff, #faf8ff);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+            min-height: 480px;
+        }
+
+        .hero-content {
+            max-width: 650px;
+        }
+
+        .hero-label {
+            display: inline-block;
+            background: white;
+            color: #7047c8;
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 23px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            line-height: 1.2;
+            color: #49366f;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span {
+            color: #8058d1;
+        }
+
+        .hero-description {
+            color: #786d8c;
+            font-size: 16px;
+            line-height: 1.9;
+            max-width: 550px;
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .start-button {
+            display: inline-block;
+            background: #7047c8;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .start-button:hover {
+            background: #5935a9;
+        }
+
+        .secondary-button {
+            display: inline-block;
+            background: white;
+            color: #7047c8;
+            padding: 15px 25px;
+            border-radius: 9px;
+            border: 1px solid #d9c9f8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .secondary-button:hover {
+            background: #f5f0ff;
+        }
+
+        /* HERO VISUAL */
+
+        .hero-visual {
+            width: 320px;
+            height: 320px;
+            min-width: 250px;
+            background: linear-gradient(145deg, #7047c8, #a98ce9);
+            border-radius: 35% 65% 60% 40%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 45px rgba(112,71,200,0.2);
+        }
+
+        .hero-visual-content {
+            background: white;
+            width: 220px;
+            padding: 30px 20px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .hero-visual-content .icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .hero-visual-content h3 {
+            color: #7047c8;
+            margin-bottom: 10px;
+            font-size: 19px;
+        }
+
+        .hero-visual-content p {
+            color: #827891;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* FEATURES */
+
+        .features-section {
+            padding: 75px 8%;
+            text-align: center;
+        }
+
+        .section-label {
+            color: #8058d1;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 13px;
+        }
+
+        .section-title {
+            font-size: 30px;
+            color: #49366f;
+            margin-bottom: 13px;
+        }
+
+        .section-description {
+            color: #827891;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            text-align: left;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 27px 22px;
+            border-radius: 15px;
+            border: 1px solid #eee9f8;
+            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
+            transition: 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(60,40,100,0.08);
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 13px;
+            background: #f0eaff;
+            color: #7047c8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 25px;
+            margin-bottom: 22px;
+        }
+
+        .feature-card h3 {
+            color: #49366f;
+            font-size: 17px;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: #827891;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        /* HOW IT WORKS */
+
+        .how-section {
+            background: #f0eaff;
+            padding: 70px 8%;
+            text-align: center;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            margin-top: 40px;
+        }
+
+        .step-card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+        }
+
+        .step-number {
+            width: 45px;
+            height: 45px;
+            background: #7047c8;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            margin: 0 auto 18px;
+        }
+
+        .step-card h3 {
+            color: #49366f;
+            margin-bottom: 12px;
+        }
+
+        .step-card p {
+            color: #827891;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* CTA */
+
+        .cta-section {
+            padding: 70px 20px;
+            text-align: center;
+        }
+
+        .cta-box {
+            max-width: 900px;
+            margin: auto;
+            background: linear-gradient(120deg, #7047c8, #a184e8);
+            padding: 45px 25px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .cta-box h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .cta-box p {
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .cta-box a {
+            display: inline-block;
+            background: white;
+            color: #7047c8;
+            padding: 14px 25px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: white;
+            border-top: 1px solid #eee9f8;
+            padding: 27px 8%;
+            text-align: center;
+            color: #9389a5;
+            font-size: 13px;
+        }
+
+        footer strong {
+            color: #7047c8;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1000px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-visual {
+                width: 260px;
+                height: 260px;
+            }
+
+            .hero-visual-content {
+                width: 190px;
+            }
+        }
+
+        @media (max-width: 750px) {
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding: 60px 7%;
+            }
+
+            .hero-content {
+                margin: auto;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-visual {
+                margin-top: 15px;
+            }
+
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .brand {
+                font-size: 22px;
+            }
+
+            .nav-actions {
+                gap: 5px;
+            }
+
+            .login-link {
+                padding: 9px;
+            }
+
+            .register-link {
+                padding: 10px;
+                font-size: 12px !important;
+            }
+
+            .hero h1 {
+                font-size: 31px;
+            }
+
+            .section-title {
+                font-size: 25px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <header class="navbar">
+
+        <a href="/" class="brand">
+            StudyBuddy
+        </a>
+
+        <nav class="nav-actions">
+
+            <a href="{{ url_for('login') }}" class="login-link">
+                Login
+            </a>
+
+            <a href="{{ url_for('register') }}" class="register-link">
+                Get Started
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="hero-label">
+                ✨ AI-POWERED PERSONALIZED LEARNING
+            </div>
+
+            <h1>
+                Learn Smarter.<br>
+                Grow <span>Faster.</span>
+            </h1>
+
+            <p class="hero-description">
+                Your personal AI learning companion.
+                Practice quizzes, understand difficult concepts,
+                identify weak topics and track your learning progress
+                all in one place.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="{{ url_for('register') }}" class="start-button">
+                    Start Learning →
+                </a>
+
+                <a href="{{ url_for('login') }}" class="secondary-button">
+                    Login to Account
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="hero-visual">
+
+            <div class="hero-visual-content">
+
+                <div class="icon">🎓</div>
+
+                <h3>StudyBuddy AI</h3>
+
+                <p>
+                    Learn at your own pace and
+                    improve every day.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FEATURES SECTION -->
+
+    <section class="features-section">
+
+        <p class="section-label">
+            WHAT WE OFFER
+        </p>
+
+        <h2 class="section-title">
+            Everything You Need to Learn Better
+        </h2>
+
+        <p class="section-description">
+            Explore learning tools designed to support your academic journey.
+        </p>
+
+
+        <div class="features-grid">
+
+            <div class="feature-card">
+
+                <div class="feature-icon">✎</div>
+
+                <h3>Practice Quizzes</h3>
+
+                <p>
+                    Test your knowledge through subject-based quizzes
+                    and evaluate your understanding.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">◈</div>
+
+                <h3>Identify Weak Topics</h3>
+
+                <p>
+                    Discover topics where you need improvement
+                    and focus your learning efforts.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">✧</div>
+
+                <h3>AI Tutor</h3>
+
+                <p>
+                    Ask questions and receive AI-generated
+                    explanations for difficult concepts.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">▦</div>
+
+                <h3>Track Progress</h3>
+
+                <p>
+                    Monitor quiz scores, learning activity
+                    and your academic improvement.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- HOW IT WORKS -->
+
+    <section class="how-section">
+
+        <p class="section-label">
+            SIMPLE LEARNING PROCESS
+        </p>
+
+        <h2 class="section-title">
+            How StudyBuddy Works
+        </h2>
+
+        <p class="section-description">
+            Get started with your personalized learning journey in three steps.
+        </p>
+
+
+        <div class="steps-grid">
+
+            <div class="step-card">
+
+                <div class="step-number">1</div>
+
+                <h3>Create an Account</h3>
+
+                <p>
+                    Register your account and access your
+                    personalized learning dashboard.
+                </p>
+
+            </div>
+
+
+            <div class="step-card">
+
+                <div class="step-number">2</div>
+
+                <h3>Start Learning</h3>
+
+                <p>
+                    Explore subjects, attempt quizzes
+                    and interact with the AI Tutor.
+                </p>
+
+            </div>
+
+
+            <div class="step-card">
+
+                <div class="step-number">3</div>
+
+                <h3>Improve Your Skills</h3>
+
+                <p>
+                    Review your results, identify weak topics
+                    and continue improving.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CALL TO ACTION -->
+
+    <section class="cta-section">
+
+        <div class="cta-box">
+
+            <h2>Ready to Start Learning?</h2>
+
+            <p>
+                Take control of your learning journey with StudyBuddy.
+                Learn at your own pace and improve every day.
+            </p>
+
+            <a href="{{ url_for('register') }}">
+                Create Your Free Account →
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            <strong>StudyBuddy</strong>
+            - Your Personal AI Learning Assistant
+        </p>
+
+        <p style="margin-top: 9px;">
+            Learn at Your Own Pace.
+        </p>
+
+    </footer>
+
+</body>
+</html>

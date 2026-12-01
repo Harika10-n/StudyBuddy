@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Practice Quizzes | StudyBuddy</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f5f1ff;
+            color: #30264b;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 30px 20px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            border-right: 1px solid #eee9f8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            color: #7047c8;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            margin: 5px 10px 45px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            padding: 14px;
+            border-radius: 10px;
+            color: #655c78;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #f0eaff;
+            color: #7047c8;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #eee9f8;
+            padding-top: 20px;
+        }
+
+        .main {
+            width: calc(100% - 245px);
+            margin-left: 245px;
+            padding: 35px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+        }
+
+        .profile {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            background: #e5d9ff;
+            color: #7047c8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #7047c8, #a184e8);
+            color: white;
+            padding: 32px;
+            border-radius: 18px;
+            margin-bottom: 35px;
+        }
+
+        .banner p {
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .banner h2 {
+            font-size: 27px;
+            margin: 12px 0;
+        }
+
+        .banner .description {
+            font-size: 14px;
+            line-height: 1.7;
+            letter-spacing: 0;
+        }
+
+        .section-heading {
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+        }
+
+        .section-heading p {
+            color: #8b829c;
+            font-size: 13px;
+        }
+
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .subject-card {
+            background: white;
+            padding: 27px;
+            border-radius: 16px;
+            border: 1px solid #eee9f8;
+            border-top: 5px solid #7952d6;
+            box-shadow: 0 5px 20px rgba(60, 40, 100, 0.04);
+            transition: 0.2s;
+        }
+
+        .subject-card:nth-child(4n+2) {
+            border-top-color: #a78bfa;
+        }
+
+        .subject-card:nth-child(4n+3) {
+            border-top-color: #c084fc;
+        }
+
+        .subject-card:nth-child(4n) {
+            border-top-color: #8b72df;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(60, 40, 100, 0.09);
+        }
+
+        .subject-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: #f0eaff;
+            color: #7047c8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 18px;
+        }
+
+        .subject-card h2 {
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .subject-card > p {
+            color: #817891;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .question-count {
+            display: inline-block;
+            background: #f5f1ff;
+            color: #7047c8 !important;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin: 12px 0 20px;
+        }
+
+        .quiz-button {
+            display: inline-block;
+            background: #7047c8;
+            color: white;
+            text-decoration: none;
+            padding: 12px 19px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .quiz-button:hover {
+            background: #5935a9;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 850px) {
+            .subject-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .logo {
+                font-size: 0;
+                margin: 5px auto 35px;
+            }
+
+            .logo::after {
+                content: "SB";
+                font-size: 22px;
+            }
+
+            .nav-links a {
+                font-size: 0;
+                text-align: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                width: calc(100% - 75px);
+                margin-left: 75px;
+                padding: 25px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <a href="{{ url_for('dashboard') }}" class="logo">
+            StudyBuddy
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="{{ url_for('dashboard') }}">▦ Overview</a>
+
+            <a href="{{ url_for('courses') }}">▣ My Courses</a>
+
+            <a href="{{ url_for('subjects') }}" class="active">
+                ✎ Practice Quizzes
+            </a>
+
+            <a href="{{ url_for('weak_topics') }}">◈ Weak Topics</a>
+
+            <a href="{{ url_for('ai_tutor') }}">✧ AI Tutor</a>
+
+            <a href="{{ url_for('chat_history') }}">▤ Chat History</a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <nav class="nav-links">
+
+                <a href="{{ url_for('profile') }}">⚙ My Profile</a>
+
+                <a href="{{ url_for('logout') }}">↪ Logout</a>
+
+            </nav>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <h1>Practice Quizzes</h1>
+
+            <a href="{{ url_for('profile') }}" class="profile">S</a>
+
+        </header>
+
+
+        <section class="banner">
+
+            <p>TEST YOUR KNOWLEDGE</p>
+
+            <h2>Learn, Practice and Improve!</h2>
+
+            <p class="description">
+                Choose your subject, attempt interactive quizzes
+                and track your learning progress.
+            </p>
+
+        </section>
+
+
+        <section>
+
+            <div class="section-heading">
+
+                <h2>Choose Your Subject</h2>
+
+                <p>Select a subject to begin your practice session.</p>
+
+            </div>
+
+
+            <div class="subject-grid">
+
+                {% for subject in subjects %}
+
+                <article class="subject-card">
+
+                    <div class="subject-icon">
+                        {{ subject["name"][0] }}
+                    </div>
+
+                    <h2>{{ subject["name"] }}</h2>
+
+                    <p>{{ subject["description"] }}</p>
+
+                    <p class="question-count">
+                        {{ subject["question_count"] }} Questions
+                    </p>
+
+                    <br>
+
+                    <a class="quiz-button"
+                       href="{{ url_for('take_quiz', subject_id=subject['id']) }}">
+                        Start Quiz →
+                    </a>
+
+                </article>
+
+                {% else %}
+
+                <div class="empty-message">
+                    <h3>No Subjects Available</h3>
+                    <p>There are currently no subjects to practice.</p>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
