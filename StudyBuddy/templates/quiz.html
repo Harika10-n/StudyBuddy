@@ -17,18 +17,21 @@
 
         body {
             margin: 0;
-            background: #f5f1ff;
+            background: #f6f4fb;
             color: #30264b;
             font-family: Arial, sans-serif;
         }
 
         .quiz-header {
             background: white;
-            padding: 20px 6%;
+            padding: 18px 6%;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid #eee9f8;
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
         .brand {
@@ -45,95 +48,190 @@
             font-size: 14px;
         }
 
+        .back-link:hover {
+            color: #5935a9;
+        }
+
         .main {
-            max-width: 900px;
+            max-width: 950px;
             margin: 35px auto;
-            padding: 0 20px;
+            padding: 0 22px;
         }
 
         .quiz-banner {
             background: linear-gradient(120deg, #7047c8, #a184e8);
             color: white;
-            padding: 30px;
+            padding: 32px;
             border-radius: 18px;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 22px rgba(112, 71, 200, 0.13);
         }
 
-        .quiz-banner p {
-            font-size: 13px;
-            letter-spacing: 1px;
+        .quiz-banner > p:first-child {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            font-weight: bold;
         }
 
         .quiz-banner h1 {
             font-size: 28px;
-            margin: 12px 0;
+            margin: 13px 0;
         }
 
         .quiz-banner .description {
             font-size: 14px;
             line-height: 1.7;
-            letter-spacing: 0;
         }
 
         .quiz-info {
             display: flex;
             gap: 12px;
-            margin-top: 20px;
             flex-wrap: wrap;
+            margin-top: 20px;
         }
 
         .info-item {
             background: rgba(255,255,255,0.18);
-            padding: 9px 14px;
+            padding: 10px 15px;
             border-radius: 8px;
             font-size: 13px;
         }
 
-        .question-card {
+        .timer-box {
             background: white;
-            padding: 27px;
-            border-radius: 15px;
+            padding: 18px 22px;
+            border-radius: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border: 1px solid #eee9f8;
+        }
+
+        .timer {
+            font-size: 25px;
+            font-weight: bold;
+            color: #7047c8;
+        }
+
+        .timer.warning {
+            color: #e53935;
+        }
+
+        .progress-box {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
             margin-bottom: 22px;
             border: 1px solid #eee9f8;
-            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
+        }
+
+        .progress-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 13px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .progress-track {
+            height: 10px;
+            background: #eee8fb;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7047c8, #a184e8);
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+
+        .status-counts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 17px;
+            font-size: 13px;
+            color: #655c78;
+        }
+
+        .count-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .count-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .green-dot {
+            background: #35a66b;
+        }
+
+        .red-dot {
+            background: #e53935;
+        }
+
+        .white-dot {
+            background: white;
+            border: 1px solid #aaa;
+        }
+
+        .question-card {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid #eee9f8;
+            box-shadow: 0 5px 22px rgba(60,40,100,0.05);
+            min-height: 340px;
         }
 
         .question-number {
             color: #7047c8;
             font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
         }
 
         .topic-label {
             display: inline-block;
             background: #f0eaff;
             color: #7047c8;
-            padding: 7px 12px;
+            padding: 8px 13px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: 600;
-            margin-bottom: 15px;
+            margin-bottom: 17px;
         }
 
         .question-card h2 {
-            font-size: 17px;
-            line-height: 1.6;
-            margin-bottom: 22px;
+            font-size: 19px;
+            line-height: 1.7;
+            margin: 0 0 25px;
+            color: #30264b;
         }
 
         .option-row {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 14px;
-            border: 1px solid #eee9f8;
-            border-radius: 10px;
-            margin-bottom: 11px;
+            gap: 13px;
+            padding: 16px;
+            border: 1px solid #e9e3f4;
+            border-radius: 11px;
+            margin-bottom: 12px;
             cursor: pointer;
-            transition: 0.2s;
             font-size: 14px;
             line-height: 1.5;
+            transition: 0.2s;
         }
 
         .option-row:hover {
@@ -145,52 +243,150 @@
             background: #f0eaff;
             border-color: #7047c8;
             color: #5935a9;
+            font-weight: 600;
         }
 
         .option-row input {
             accent-color: #7047c8;
-            width: 17px;
-            height: 17px;
+            width: 18px;
+            height: 18px;
             flex-shrink: 0;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .nav-button,
+        .submit-button {
+            border: none;
+            padding: 13px 23px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
             cursor: pointer;
+            transition: 0.2s;
         }
 
-        .submit-section {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            text-align: center;
-            margin-bottom: 40px;
+        .nav-button {
+            background: #eee8fb;
+            color: #7047c8;
         }
 
-        .submit-section p {
-            color: #817891;
-            font-size: 13px;
-            margin-bottom: 18px;
+        .nav-button:hover:not(:disabled) {
+            background: #e2d8fa;
         }
 
         .submit-button {
             background: #7047c8;
             color: white;
-            border: none;
-            padding: 14px 35px;
-            border-radius: 9px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
         }
 
         .submit-button:hover {
             background: #5935a9;
+            transform: translateY(-2px);
         }
 
-        @media (max-width: 600px) {
+        .nav-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .question-navigation {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            border: 1px solid #eee9f8;
+            margin-top: 22px;
+        }
+
+        .question-navigation h3 {
+            font-size: 15px;
+            margin: 0 0 15px;
+        }
+
+        .question-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 9px;
+            border: 1px solid #ddd2f5;
+            background: white;
+            color: #7047c8;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .question-dot:hover {
+            border-color: #7047c8;
+        }
+
+        .question-dot.active {
+            background: #7047c8;
+            color: white;
+            border: 2px solid #7047c8;
+        }
+
+        .question-dot.answered {
+            background: #dff5e8;
+            color: #218653;
+            border: 1px solid #35a66b;
+        }
+
+        .question-dot.visited {
+            background: #ffe5e5;
+            color: #c62828;
+            border: 1px solid #e53935;
+        }
+
+        .submit-section {
+            background: white;
+            padding: 27px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 22px 0 40px;
+            border: 1px solid #eee9f8;
+        }
+
+        .submit-section p {
+            color: #817891;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .submit-button {
+            padding: 14px 30px;
+            font-size: 14px;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 15px;
+        }
+
+        @media(max-width: 600px) {
             .quiz-header {
-                padding: 18px;
+                padding: 17px;
+            }
+
+            .brand {
+                font-size: 20px;
             }
 
             .main {
                 margin-top: 22px;
+                padding: 0 14px;
             }
 
             .quiz-banner {
@@ -202,145 +398,411 @@
             }
 
             .question-card {
-                padding: 20px;
+                padding: 21px;
+            }
+
+            .question-card h2 {
+                font-size: 17px;
+            }
+
+            .status-counts {
+                gap: 12px;
+            }
+
+            .navigation {
+                gap: 8px;
+            }
+
+            .nav-button {
+                padding: 12px 15px;
             }
         }
     </style>
-
 </head>
 
 <body>
 
-    <header class="quiz-header">
+<header class="quiz-header">
 
-        <a class="brand" href="{{ url_for('dashboard') }}">
-            StudyBuddy
-        </a>
+    <a class="brand" href="{{ url_for('dashboard') }}">
+        StudyBuddy
+    </a>
 
-        <a class="back-link"
-           href="{{ url_for('subjects') }}">
-            ← All Subjects
-        </a>
+    <a class="back-link" href="{{ url_for('subjects') }}">
+        ← All Subjects
+    </a>
 
-    </header>
+</header>
 
+<main class="main">
 
-    <main class="main">
+    <section class="quiz-banner">
 
-        <section class="quiz-banner">
+        <p>YOUR LEARNING SESSION</p>
 
-            <p>YOUR LEARNING SESSION</p>
+        <h1>{{ subject["name"] }}</h1>
 
-            <h1>{{ subject["name"] }}</h1>
+        <p class="description">
+            Answer the questions, test your knowledge and
+            improve your understanding one step at a time.
+        </p>
 
-            <p class="description">
-                Answer each question carefully.
-                Submit your quiz to check your performance
-                and identify areas for improvement.
+        <div class="quiz-info">
+
+            <span class="info-item">
+                📝 {{ questions|length }} Questions
+            </span>
+
+            {% if time_limit %}
+            <span class="info-item">
+                ⏱ 20 Minutes
+            </span>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    {% if questions %}
+
+    {% if time_limit %}
+    <div class="timer-box">
+
+        <strong>⏱ Time Remaining</strong>
+
+        <span class="timer" id="timer">20:00</span>
+
+    </div>
+    {% endif %}
+
+    <section class="progress-box">
+
+        <div class="progress-heading">
+            <span>Quiz Progress</span>
+            <span id="progressText">
+                0 / {{ questions|length }} Answered
+            </span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="status-counts">
+
+            <span class="count-item">
+                <span class="count-dot green-dot"></span>
+                Answered: <strong id="answeredCount">0</strong>
+            </span>
+
+            <span class="count-item">
+                <span class="count-dot red-dot"></span>
+                Visited: <strong id="visitedCount">0</strong>
+            </span>
+
+            <span class="count-item">
+                <span class="count-dot white-dot"></span>
+                Not Visited: <strong id="notVisitedCount">{{ questions|length }}</strong>
+            </span>
+
+        </div>
+
+    </section>
+
+    <form method="POST" id="quizForm">
+
+        {% for question in questions %}
+
+        <section class="question-card"
+                 id="question-{{ loop.index0 }}"
+                 style="display: none;">
+
+            <p class="question-number">
+                QUESTION {{ loop.index }} OF {{ questions|length }}
             </p>
 
-            <div class="quiz-info">
+            <span class="topic-label">
+                {{ question["topic"] }}
+            </span>
 
-                <span class="info-item">
-                    📝 {{ questions|length }} Questions
-                </span>
+            <h2>{{ question["question_text"] }}</h2>
 
-                <span class="info-item">
-                    🎯 Multiple Choice Quiz
-                </span>
+            {% for letter, option in [
+                ("A", question["option_a"]),
+                ("B", question["option_b"]),
+                ("C", question["option_c"]),
+                ("D", question["option_d"])
+            ] %}
+
+            <label class="option-row">
+
+                <input type="radio"
+                       name="question_{{ question['id'] }}"
+                       value="{{ letter }}">
+
+                <span>{{ option }}</span>
+
+            </label>
+
+            {% endfor %}
+
+            <div class="navigation">
+
+                <button type="button"
+                        class="nav-button previous-button"
+                        id="previous-{{ loop.index0 }}">
+                    ← Previous
+                </button>
+
+                <button type="button"
+                        class="nav-button next-button"
+                        id="next-{{ loop.index0 }}">
+                    Next →
+                </button>
 
             </div>
 
         </section>
 
+        {% endfor %}
 
-        <form method="POST">
+        <section class="question-navigation">
 
-            {% for question in questions %}
+            <h3>Question Navigation</h3>
 
-            <section class="question-card">
+            <div class="question-list">
 
-                <p class="question-number">
-                    QUESTION {{ loop.index }}
-                </p>
+                {% for question in questions %}
 
-                <span class="topic-label">
-                    Topic: {{ question["topic"] }}
-                </span>
-
-                <h2>
-                    {{ question["question_text"] }}
-                </h2>
-
-
-                <label class="option-row">
-
-                    <input type="radio"
-                           name="question_{{ question['id'] }}"
-                           value="A"
-                           required>
-
-                    <span>{{ question["option_a"] }}</span>
-
-                </label>
-
-
-                <label class="option-row">
-
-                    <input type="radio"
-                           name="question_{{ question['id'] }}"
-                           value="B"
-                           required>
-
-                    <span>{{ question["option_b"] }}</span>
-
-                </label>
-
-
-                <label class="option-row">
-
-                    <input type="radio"
-                           name="question_{{ question['id'] }}"
-                           value="C"
-                           required>
-
-                    <span>{{ question["option_c"] }}</span>
-
-                </label>
-
-
-                <label class="option-row">
-
-                    <input type="radio"
-                           name="question_{{ question['id'] }}"
-                           value="D"
-                           required>
-
-                    <span>{{ question["option_d"] }}</span>
-
-                </label>
-
-            </section>
-
-            {% endfor %}
-
-
-            <section class="submit-section">
-
-                <p>
-                    Make sure you have answered all questions
-                    before submitting.
-                </p>
-
-                <button type="submit" class="submit-button">
-                    Submit Quiz →
+                <button type="button"
+                        class="question-dot"
+                        data-index="{{ loop.index0 }}"
+                        id="dot-{{ loop.index0 }}">
+                    {{ loop.index }}
                 </button>
 
-            </section>
+                {% endfor %}
 
-        </form>
+            </div>
 
-    </main>
+        </section>
+
+        <section class="submit-section">
+
+            <p>Make sure you have reviewed your answers before submitting.</p>
+
+            <button type="submit" class="submit-button">
+                Submit Quiz →
+            </button>
+
+        </section>
+
+    </form>
+
+    {% else %}
+
+    <div class="empty-message">
+        <h3>No questions available</h3>
+        <p>There are currently no questions for this quiz.</p>
+    </div>
+
+    {% endif %}
+
+</main>
+
+<script>
+    const totalQuestions = {{ questions|length }};
+
+    {% if time_limit %}
+    const timeLimit = {{ remaining_time|default(1200, true)|int }};
+    {% else %}
+    const timeLimit = 0;
+    {% endif %}
+
+    let currentQuestion = 0;
+    let timeRemaining = timeLimit;
+    let timerInterval = null;
+
+    const cards = document.querySelectorAll(".question-card");
+    const dots = document.querySelectorAll(".question-dot");
+    const quizForm = document.getElementById("quizForm");
+
+    const visitedQuestions = new Set();
+
+    function isAnswered(index) {
+
+        const card = cards[index];
+
+        return card !== undefined &&
+            card.querySelector('input[type="radio"]:checked') !== null;
+    }
+
+    function updateQuestionStatus() {
+
+        let answered = 0;
+        let visited = 0;
+
+        dots.forEach((dot, index) => {
+
+            dot.classList.remove("active", "answered", "visited");
+
+            if (isAnswered(index)) {
+                answered++;
+                dot.classList.add("answered");
+            } else if (visitedQuestions.has(index)) {
+                visited++;
+                dot.classList.add("visited");
+            }
+
+            if (index === currentQuestion) {
+                dot.classList.add("active");
+            }
+
+        });
+
+        const notVisited = totalQuestions - answered - visited;
+
+        document.getElementById("answeredCount").textContent = answered;
+        document.getElementById("visitedCount").textContent = visited;
+        document.getElementById("notVisitedCount").textContent = notVisited;
+
+        document.getElementById("progressText").textContent =
+            answered + " / " + totalQuestions + " Answered";
+
+        const percentage = totalQuestions > 0
+            ? (answered / totalQuestions) * 100
+            : 0;
+
+        document.getElementById("progressFill").style.width =
+            percentage + "%";
+    }
+
+    window.showQuestion = function(index) {
+
+        if (index < 0 || index >= totalQuestions) {
+            return;
+        }
+
+        cards.forEach(card => {
+            card.style.display = "none";
+        });
+
+        cards[index].style.display = "block";
+
+        currentQuestion = index;
+        visitedQuestions.add(index);
+
+        document.getElementById("previous-" + index).disabled =
+            index === 0;
+
+        document.getElementById("next-" + index).disabled =
+            index === totalQuestions - 1;
+
+        updateQuestionStatus();
+    };
+
+    function nextQuestion() {
+
+        if (currentQuestion < totalQuestions - 1) {
+            window.showQuestion(currentQuestion + 1);
+        }
+
+    }
+
+    function previousQuestion() {
+
+        if (currentQuestion > 0) {
+            window.showQuestion(currentQuestion - 1);
+        }
+
+    }
+
+    dots.forEach((dot, index) => {
+
+        dot.addEventListener("click", function() {
+            window.showQuestion(index);
+        });
+
+    });
+
+    document.querySelectorAll(".previous-button").forEach(button => {
+
+        button.addEventListener("click", previousQuestion);
+
+    });
+
+    document.querySelectorAll(".next-button").forEach(button => {
+
+        button.addEventListener("click", nextQuestion);
+
+    });
+
+    document.querySelectorAll('input[type="radio"]').forEach(input => {
+
+        input.addEventListener("change", updateQuestionStatus);
+
+    });
+
+    function updateTimer() {
+
+        const timerElement = document.getElementById("timer");
+
+        if (!timerElement) {
+            return;
+        }
+
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+
+        timerElement.textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+
+        if (timeRemaining <= 60) {
+            timerElement.classList.add("warning");
+        }
+
+        if (timeRemaining <= 0) {
+
+            clearInterval(timerInterval);
+
+            alert("Time is up! Your quiz will be submitted.");
+
+            if (quizForm) {
+                quizForm.submit();
+            }
+
+            return;
+        }
+
+        timeRemaining--;
+
+    }
+
+    if (totalQuestions > 0) {
+        window.showQuestion(0);
+    }
+
+    if (timeLimit > 0) {
+
+        updateTimer();
+
+        timerInterval = setInterval(updateTimer, 1000);
+
+    }
+
+    if (quizForm) {
+
+        quizForm.addEventListener("submit", function() {
+
+            if (timerInterval !== null) {
+                clearInterval(timerInterval);
+            }
+
+        });
+
+    }
+</script>
 
 </body>
 </html>

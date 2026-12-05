@@ -5,6 +5,7 @@ import hashlib
 import time
 import requests
 import markdown
+import random
 
 from flask import (
     Flask,
@@ -155,6 +156,25 @@ def init_db():
             FOREIGN KEY (attempt_id) REFERENCES quiz_attempts(id),
             FOREIGN KEY (question_id) REFERENCES questions(id)
         )
+    """)
+        # QUIZ ATTEMPT QUESTIONS TABLE
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS quiz_attempt_questions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            attempt_id INTEGER NOT NULL,
+            question_id INTEGER NOT NULL,
+            UNIQUE(attempt_id, question_id),
+            FOREIGN KEY (attempt_id) REFERENCES quiz_attempts(id),
+            FOREIGN KEY (question_id) REFERENCES questions(id)
+        )
+    """)
+
+    # SAVE QUESTIONS FROM PREVIOUS QUIZ ATTEMPTS
+    connection.execute("""
+        INSERT OR IGNORE INTO quiz_attempt_questions
+        (attempt_id, question_id)
+        SELECT attempt_id, question_id
+        FROM quiz_answers
     """)
 
     # AI CHAT HISTORY TABLE
@@ -649,6 +669,315 @@ def init_db():
             (subject_name, course_name)
         )
 
+    # DATA STRUCTURES FOR PLACEMENTS COURSE
+
+    connection.execute(
+        """
+        INSERT OR IGNORE INTO courses
+        (course_name, description)
+        VALUES (?, ?)
+        """,
+        (
+            "Data Structures for Placements",
+            "Practise 20 placement and GATE-level questions on Data Structures and Algorithms."
+        )
+    )
+
+    connection.execute(
+        """
+        INSERT OR IGNORE INTO subjects
+        (name, description)
+        VALUES (?, ?)
+        """,
+        (
+            "Data Structures for Placements",
+            "Test your knowledge of Data Structures and Algorithms for placement drives and GATE."
+        )
+    )
+
+    placement_subject = connection.execute(
+        """
+        SELECT id FROM subjects
+        WHERE name = ?
+        """,
+        ("Data Structures for Placements",)
+    ).fetchone()
+
+    placement_subject_id = placement_subject["id"]
+
+    placement_question_count = connection.execute(
+        """
+        SELECT COUNT(*) FROM questions
+        WHERE subject_id = ?
+        """,
+        (placement_subject_id,)
+    ).fetchone()[0]
+
+    if placement_question_count == 0:
+
+        placement_questions = [
+
+            (
+                "Time Complexity",
+                "What is the time complexity of binary search on a sorted array?",
+                "O(n)", "O(log n)", "O(n log n)", "O(1)",
+                "B", "Binary search divides the search space into half at each step."
+            ),
+
+            (
+                "Arrays",
+                "What is the time complexity of accessing an element using its index in an array?",
+                "O(1)", "O(n)", "O(log n)", "O(n²)",
+                "A", "Array elements can be accessed directly using their index."
+            ),
+
+            (
+                "Linked Lists",
+                "What is the time complexity of searching for an element in a singly linked list?",
+                "O(1)", "O(log n)", "O(n)", "O(n log n)",
+                "C", "Searching may require visiting every node in the linked list."
+            ),
+
+            (
+                "Stacks",
+                "Which data structure is used to implement function calls and recursion?",
+                "Queue", "Stack", "Graph", "Heap",
+                "B", "Function calls and recursion use the call stack."
+            ),
+
+            (
+                "Queues",
+                "Which principle is followed by a standard queue?",
+                "LIFO", "FILO", "FIFO", "LILO",
+                "C", "A queue follows First In First Out."
+            ),
+
+            (
+                "Stacks",
+                "Which operation removes the top element from a stack?",
+                "Push", "Pop", "Peek", "Insert",
+                "B", "The pop operation removes the top element."
+            ),
+
+            (
+                "Sorting",
+                "What is the worst-case time complexity of Quick Sort?",
+                "O(n)", "O(log n)", "O(n log n)", "O(n²)",
+                "D", "Quick Sort has O(n²) worst-case time complexity when partitions are highly unbalanced."
+            ),
+
+            (
+                "Sorting",
+                "Which sorting algorithm has O(n log n) time complexity in its worst case?",
+                "Bubble Sort", "Selection Sort", "Merge Sort", "Insertion Sort",
+                "C", "Merge Sort divides the array and merges sorted halves in O(n log n) time."
+            ),
+
+            (
+                "Searching",
+                "Which condition is necessary to apply binary search on a conventional array?",
+                "The array must be sorted",
+                "The array must contain only positive numbers",
+                "The array must have unique elements",
+                "The array must have even length",
+                "A", "Binary search requires the elements to be sorted."
+            ),
+
+            (
+                "Hashing",
+                "What is the average-case search time complexity in a well-designed hash table?",
+                "O(n)", "O(log n)", "O(1)", "O(n log n)",
+                "C", "A hash table provides average-case constant-time lookup under suitable hashing and load conditions."
+            ),
+
+            (
+                "Binary Trees",
+                "What is the maximum number of nodes at level L of a binary tree when the root is at level 0?",
+                "L", "2L", "2^L", "L²",
+                "C", "A binary tree can have at most 2^L nodes at level L."
+            ),
+
+            (
+                "Binary Search Trees",
+                "Which traversal of a binary search tree produces keys in sorted order?",
+                "Preorder", "Inorder", "Postorder", "Level order",
+                "B", "Inorder traversal visits the left subtree, root and right subtree."
+            ),
+
+            (
+                "Heaps",
+                "Which data structure is commonly used to implement a priority queue?",
+                "Stack", "Linked List", "Binary Heap", "Graph",
+                "C", "A binary heap supports efficient insertion and priority-based removal."
+            ),
+
+            (
+                "Graphs",
+                "Which algorithm uses a queue to perform graph traversal?",
+                "DFS", "BFS", "Binary Search", "Merge Sort",
+                "B", "Breadth First Search uses a queue to explore vertices level by level."
+            ),
+
+            (
+                "Graphs",
+                "Which data structure is commonly used to implement iterative Depth First Search?",
+                "Queue", "Stack", "Heap", "Hash Table",
+                "B", "A stack stores vertices whose neighbours are yet to be explored."
+            ),
+
+            (
+                "Recursion",
+                "What happens if a recursive function has no valid base case?",
+                "It always returns zero",
+                "It executes only once",
+                "It may continue until a stack overflow occurs",
+                "It automatically becomes iterative",
+                "C", "Without a terminating base case, recursive calls may continue until the call stack is exhausted."
+            ),
+
+            (
+                "Algorithms",
+                "Which algorithmic technique solves a problem by dividing it into smaller subproblems?",
+                "Greedy Method", "Divide and Conquer", "Backtracking only", "Linear Search",
+                "B", "Divide and Conquer breaks a problem into smaller subproblems and combines their results."
+            ),
+
+            (
+                "Dynamic Programming",
+                "What is the main idea behind dynamic programming?",
+                "Repeating every calculation",
+                "Using random choices",
+                "Storing results of overlapping subproblems",
+                "Sorting all input values",
+                "C", "Dynamic programming stores previously computed results to avoid repeated calculations."
+            ),
+
+            (
+                "Trees",
+                "How many edges does a tree with n vertices contain?",
+                "n", "n - 1", "n + 1", "2n",
+                "B", "Every connected acyclic tree with n vertices has exactly n - 1 edges."
+            ),
+
+            (
+                "Graphs",
+                "In an undirected graph, the sum of the degrees of all vertices is equal to:",
+                "E", "V", "2E", "V + E",
+                "C", "Each undirected edge contributes two to the total degree."
+            )
+        ]
+
+        connection.executemany(
+            """
+            INSERT INTO questions (
+                subject_id,
+                topic,
+                question_text,
+                option_a,
+                option_b,
+                option_c,
+                option_d,
+                correct_option,
+                explanation
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            [
+                (placement_subject_id, *question)
+                for question in placement_questions
+            ]
+        )
+
+    # CONNECT PLACEMENT COURSE TO ITS SUBJECT
+
+    connection.execute(
+        """
+        UPDATE courses
+        SET subject_id = ?
+        WHERE course_name = ?
+        """,
+        (
+            placement_subject_id,
+            "Data Structures for Placements"
+        )
+    )
+    additional_questions = {
+        "Python Basics": [
+            ("Python", "Which keyword is used to define a function?", "func", "def", "function", "define", "B", "The def keyword defines a function."),
+            ("Python", "Which data type is immutable?", "List", "Dictionary", "Tuple", "Set", "C", "A tuple cannot be changed after creation."),
+            ("Python", "What is the output of len('GATE')?", "3", "4", "5", "Error", "B", "The string contains four characters."),
+            ("Python", "Which operator is used for floor division?", "/", "//", "%", "**", "B", "The // operator performs floor division."),
+            ("Python", "Which keyword handles exceptions?", "catch", "error", "except", "final", "C", "The except block handles exceptions.")
+        ],
+
+        "Data Structures": [
+            ("Arrays", "Which data structure follows LIFO?", "Queue", "Stack", "Tree", "Graph", "B", "Stack follows Last In First Out."),
+            ("Arrays", "Which data structure follows FIFO?", "Stack", "Tree", "Queue", "Graph", "C", "Queue follows First In First Out."),
+            ("Linked List", "What is the time complexity of accessing an element by index in a linked list?", "O(1)", "O(log n)", "O(n)", "O(n²)", "C", "Elements must be traversed sequentially."),
+            ("Trees", "Which traversal visits the root first?", "Inorder", "Preorder", "Postorder", "Level order", "B", "Preorder visits root, left and right."),
+            ("Searching", "What is the time complexity of binary search?", "O(n)", "O(log n)", "O(n²)", "O(1)", "B", "Binary search repeatedly divides the search space.")
+        ],
+
+        "DBMS": [
+            ("SQL", "Which SQL command retrieves data?", "INSERT", "UPDATE", "SELECT", "DELETE", "C", "SELECT retrieves records from a table."),
+            ("Keys", "Which key uniquely identifies each row?", "Foreign key", "Primary key", "Candidate key", "Composite key", "B", "A primary key uniquely identifies each row."),
+            ("Normalization", "Which normal form removes partial dependency?", "1NF", "2NF", "3NF", "BCNF", "B", "Second Normal Form removes partial dependencies."),
+            ("SQL", "Which clause is used to filter grouped records?", "WHERE", "ORDER BY", "HAVING", "GROUP BY", "C", "HAVING filters grouped records."),
+            ("Transactions", "What does ACID stand for in DBMS?", "Atomicity, Consistency, Isolation, Durability", "Accuracy, Consistency, Integrity, Data", "Atomicity, Control, Isolation, Data", "Access, Consistency, Isolation, Durability", "A", "ACID represents four important transaction properties.")
+        ],
+
+        "Web Development": [
+            ("HTML", "Which HTML tag creates a hyperlink?", "<link>", "<a>", "<href>", "<url>", "B", "The anchor tag creates hyperlinks."),
+            ("CSS", "Which property changes text colour?", "font-style", "background", "color", "text-size", "C", "The color property changes text colour."),
+            ("JavaScript", "Which keyword declares a block-scoped variable?", "var", "let", "define", "int", "B", "The let keyword declares a block-scoped variable."),
+            ("HTML", "Which attribute provides alternative text for an image?", "src", "href", "alt", "title", "C", "The alt attribute provides alternative text."),
+            ("JavaScript", "Which method selects an element by its ID?", "getElementById()", "getElementsByClass()", "queryAll()", "selectId()", "A", "getElementById selects an element using its ID.")
+        ],
+
+        "Data Structures for Placements": [
+            ("Arrays", "What is the worst-case time complexity of linear search?", "O(1)", "O(log n)", "O(n)", "O(n²)", "C", "Linear search may examine every element."),
+            ("Sorting", "Which sorting algorithm has average O(n log n) complexity?", "Bubble Sort", "Merge Sort", "Selection Sort", "Insertion Sort", "B", "Merge Sort has O(n log n) time complexity."),
+            ("Stacks", "Which operation removes the top element from a stack?", "Push", "Pop", "Peek", "Insert", "B", "Pop removes the top element."),
+            ("Queues", "Which data structure is commonly used in BFS?", "Stack", "Queue", "Heap", "Array only", "B", "BFS uses a queue."),
+            ("Trees", "How many children can a binary tree node have at most?", "1", "2", "3", "4", "B", "A binary tree node can have at most two children."),
+            ("Graphs", "Which algorithm finds the shortest path in an unweighted graph?", "DFS", "BFS", "Prim's", "Kruskal's", "B", "BFS finds shortest paths in unweighted graphs."),
+            ("Searching", "What condition is required for binary search?", "Unsorted data", "Sorted data", "Duplicate data", "No condition", "B", "Binary search requires sorted data."),
+            ("Hashing", "Which data structure is commonly used to implement a hash table?", "Array", "Stack", "Queue", "Tree only", "A", "Hash tables commonly use arrays internally."),
+            ("Complexity", "What is the time complexity of accessing an array element by index?", "O(1)", "O(n)", "O(log n)", "O(n²)", "A", "Array indexing takes constant time."),
+            ("Linked List", "Which pointer in a singly linked list marks the end?", "Head", "Tail next pointer", "Previous pointer", "Root", "B", "The last node points to NULL.")
+        ]
+    }
+
+    for subject_name, questions in additional_questions.items():
+        subject_result = connection.execute(
+            "SELECT id FROM subjects WHERE name = ?",
+            (subject_name,)
+        ).fetchone()
+
+        if subject_result:
+            subject_id = subject_result["id"]
+
+            for question in questions:
+                existing = connection.execute(
+                    """
+                    SELECT id FROM questions
+                    WHERE subject_id = ? AND question_text = ?
+                    """,
+                    (subject_id, question[1])
+                ).fetchone()
+
+                if not existing:
+                    connection.execute(
+                        """
+                        INSERT INTO questions
+                        (subject_id, topic, question_text, option_a,
+                         option_b, option_c, option_d, correct_option, explanation)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (subject_id, *question)
+                    )
+
+    
     connection.commit()
     connection.close()
 
@@ -1087,12 +1416,10 @@ def dashboard():
 # ==========================================
 # 10. SUBJECT SELECTION
 # ==========================================
-
 @app.route("/subjects")
 def subjects():
 
     if "user_id" not in session:
-
         flash("Please log in to continue.")
         return redirect(url_for("login"))
 
@@ -1102,7 +1429,11 @@ def subjects():
         """
         SELECT
             subjects.*,
-            COUNT(questions.id) AS question_count
+            CASE
+                WHEN subjects.name = 'Data Structures for Placements'
+                THEN 20
+                ELSE COUNT(questions.id)
+            END AS question_count
         FROM subjects
         LEFT JOIN questions
             ON subjects.id = questions.subject_id
@@ -1120,14 +1451,13 @@ def subjects():
 
 
 # ==========================================
-# 11. TAKE A QUIZ
+# 11. TAKE A QUIZ - RANDOM QUESTIONS
 # ==========================================
 
 @app.route("/quiz/<int:subject_id>", methods=["GET", "POST"])
 def take_quiz(subject_id):
 
     if "user_id" not in session:
-
         flash("Please log in to continue.")
         return redirect(url_for("login"))
 
@@ -1139,88 +1469,286 @@ def take_quiz(subject_id):
     ).fetchone()
 
     if subject is None:
-
         connection.close()
         flash("Subject not found.")
-
         return redirect(url_for("subjects"))
 
+    user_id = session["user_id"]
+
+    is_placement_quiz = (
+        subject["name"] == "Data Structures for Placements"
+    )
+
+    question_limit = 20
+    time_limit = 20 * 60 if is_placement_quiz else None
+
+    quiz_key = f"quiz_questions_{subject_id}_{user_id}"
+    timer_key = f"quiz_start_{subject_id}_{user_id}"
+
+    # --------------------------------------
+    # GET: SELECT RANDOM QUESTIONS
+    # --------------------------------------
+
+    if request.method == "GET":
+
+        saved_question_ids = session.get(quiz_key)
+
+        if not saved_question_ids:
+
+            # Get previously attempted questions.
+            attempted_rows = connection.execute(
+                """
+                SELECT DISTINCT qaq.question_id
+                FROM quiz_attempt_questions qaq
+                JOIN quiz_attempts a
+                    ON qaq.attempt_id = a.id
+                WHERE a.user_id = ?
+                AND a.subject_id = ?
+                """,
+                (user_id, subject_id)
+            ).fetchall()
+
+            attempted_ids = {
+                row["question_id"] for row in attempted_rows
+            }
+
+            # Get all questions for this subject.
+            all_questions = connection.execute(
+                """
+                SELECT *
+                FROM questions
+                WHERE subject_id = ?
+                """,
+                (subject_id,)
+            ).fetchall()
+
+            all_questions = list(all_questions)
+
+            if not all_questions:
+                connection.close()
+                flash("No questions are available for this subject.")
+                return redirect(url_for("subjects"))
+
+            # Prefer questions not attempted before.
+            unseen_questions = [
+                q for q in all_questions
+                if q["id"] not in attempted_ids
+            ]
+
+            random.shuffle(unseen_questions)
+
+            selected_questions = unseen_questions[:question_limit]
+
+            # Fill remaining slots if fewer unseen questions exist.
+            if len(selected_questions) < question_limit:
+
+                selected_ids = {
+                    q["id"] for q in selected_questions
+                }
+
+                remaining_questions = [
+                    q for q in all_questions
+                    if q["id"] not in selected_ids
+                ]
+
+                random.shuffle(remaining_questions)
+
+                needed = question_limit - len(selected_questions)
+
+                selected_questions.extend(
+                    remaining_questions[:needed]
+                )
+
+            # Save question IDs in the session.
+            saved_question_ids = [
+                q["id"] for q in selected_questions
+            ]
+
+            session[quiz_key] = saved_question_ids
+
+            # Start timer for placement quizzes.
+            if is_placement_quiz:
+                session[timer_key] = int(time.time())
+
+        else:
+
+            # Restore the same questions after refreshing.
+            placeholders = ",".join(
+                "?" for _ in saved_question_ids
+            )
+
+            selected_questions = connection.execute(
+                f"""
+                SELECT *
+                FROM questions
+                WHERE subject_id = ?
+                AND id IN ({placeholders})
+                """,
+                (subject_id, *saved_question_ids)
+            ).fetchall()
+
+            question_map = {
+                q["id"]: q for q in selected_questions
+            }
+
+            selected_questions = [
+                question_map[qid]
+                for qid in saved_question_ids
+                if qid in question_map
+            ]
+
+        questions = selected_questions
+
+        if is_placement_quiz:
+
+            start_time = session.get(timer_key, int(time.time()))
+
+            remaining_time = max(
+                0,
+                time_limit - (int(time.time()) - start_time)
+            )
+
+        else:
+            remaining_time = None
+
+        connection.close()
+
+        return render_template(
+            "quiz.html",
+            subject=subject,
+            questions=questions,
+            time_limit=time_limit,
+            remaining_time=remaining_time
+        )
+
+    # --------------------------------------
+    # POST: SUBMIT QUIZ
+    # --------------------------------------
+
+    saved_question_ids = session.get(quiz_key)
+
+    if not saved_question_ids:
+        connection.close()
+        flash("Your quiz session expired. Please start again.")
+        return redirect(url_for("take_quiz", subject_id=subject_id))
+
+    placeholders = ",".join(
+        "?" for _ in saved_question_ids
+    )
+
     questions = connection.execute(
-        """
+        f"""
         SELECT *
         FROM questions
         WHERE subject_id = ?
-        ORDER BY id
+        AND id IN ({placeholders})
         """,
-        (subject_id,)
+        (subject_id, *saved_question_ids)
     ).fetchall()
 
-    if request.method == "POST":
+    question_map = {
+        q["id"]: q for q in questions
+    }
 
-        score = 0
-        answers = []
+    questions = [
+        question_map[qid]
+        for qid in saved_question_ids
+        if qid in question_map
+    ]
 
-        for question in questions:
+    time_expired = False
 
-            selected = request.form.get(
-                f"question_{question['id']}", ""
-            )
+    if is_placement_quiz:
 
-            if selected not in {"A", "B", "C", "D"}:
-                selected = ""
+        start_time = session.get(timer_key)
 
-            correct = int(
-                selected == question["correct_option"]
-            )
+        if start_time is None:
+            connection.close()
+            flash("Quiz session expired. Please start again.")
+            return redirect(url_for("take_quiz", subject_id=subject_id))
 
-            score += correct
-
-            answers.append(
-                (question["id"], selected, correct)
-            )
-
-        cursor = connection.execute(
-            """
-            INSERT INTO quiz_attempts
-            (user_id, subject_id, score, total_questions)
-            VALUES (?, ?, ?, ?)
-            """,
-            (
-                session["user_id"],
-                subject_id,
-                score,
-                len(questions)
-            )
+        time_expired = (
+            time.time() - start_time >= time_limit
         )
 
-        attempt_id = cursor.lastrowid
+    score = 0
+    answers = []
 
-        for question_id, selected, correct in answers:
+    for question in questions:
 
-            connection.execute(
-                """
-                INSERT INTO quiz_answers
-                (attempt_id, question_id, selected_option, is_correct)
-                VALUES (?, ?, ?, ?)
-                """,
-                (attempt_id, question_id, selected, correct)
-            )
-
-        connection.commit()
-        connection.close()
-
-        return redirect(
-            url_for("quiz_result", attempt_id=attempt_id)
+        selected = request.form.get(
+            f"question_{question['id']}", ""
         )
 
-    connection.close()
+        if time_expired or selected not in {"A", "B", "C", "D"}:
+            selected = ""
 
-    return render_template(
-        "quiz.html",
-        subject=subject,
-        questions=questions
+        correct = int(
+            selected == question["correct_option"]
+        )
+
+        score += correct
+
+        answers.append(
+            (question["id"], selected, correct)
+        )
+
+    # Save quiz attempt.
+    cursor = connection.execute(
+        """
+        INSERT INTO quiz_attempts
+        (user_id, subject_id, score, total_questions)
+        VALUES (?, ?, ?, ?)
+        """,
+        (
+            user_id,
+            subject_id,
+            score,
+            len(questions)
+        )
     )
 
+    attempt_id = cursor.lastrowid
+
+    # Save every question shown in this quiz.
+    connection.executemany(
+        """
+        INSERT OR IGNORE INTO quiz_attempt_questions
+        (attempt_id, question_id)
+        VALUES (?, ?)
+        """,
+        [
+            (attempt_id, question_id)
+            for question_id in saved_question_ids
+        ]
+    )
+
+    # Save student answers.
+    connection.executemany(
+        """
+        INSERT INTO quiz_answers
+        (attempt_id, question_id, selected_option, is_correct)
+        VALUES (?, ?, ?, ?)
+        """,
+        [
+            (attempt_id, question_id, selected, correct)
+            for question_id, selected, correct in answers
+        ]
+    )
+
+    connection.commit()
+    connection.close()
+
+    # Clear active quiz session.
+    session.pop(quiz_key, None)
+    session.pop(timer_key, None)
+
+    if time_expired:
+        flash("Time is over. Your quiz has been submitted.")
+
+    return redirect(
+        url_for("quiz_result", attempt_id=attempt_id)
+    )
 
 # ==========================================
 # 12. QUIZ RESULTS
@@ -1742,7 +2270,7 @@ def admin_dashboard():
 
     average_score = round(average_result or 0, 1)
 
-    # SUBJECT-WISE PARTICIPATION
+    # SUBJECT-WISE PARTICIPATION AND AVERAGE SCORE
     subject_stats = connection.execute(
         """
         SELECT
@@ -1752,7 +2280,13 @@ def admin_dashboard():
             END) AS student_count,
             COUNT(CASE
                 WHEN u.role = 'student' THEN qa.id
-            END) AS attempt_count
+            END) AS attempt_count,
+            ROUND(AVG(
+                CASE
+                    WHEN u.role = 'student' AND qa.total_questions > 0
+                    THEN qa.score * 100.0 / qa.total_questions
+                END
+            ), 1) AS average_score
         FROM subjects s
         LEFT JOIN quiz_attempts qa
             ON s.id = qa.subject_id
@@ -1804,6 +2338,39 @@ def admin_dashboard():
         """
     ).fetchall()
 
+    # INDIVIDUAL STUDENT SUBJECT-WISE PERFORMANCE
+    student_subject_performance = connection.execute(
+    """
+    SELECT
+        u.id AS user_id,
+        u.name,
+        u.email,
+        COUNT(qa.id) AS attempts,
+        ROUND(
+            AVG(
+                CASE
+                    WHEN qa.total_questions > 0
+                    THEN qa.score * 100.0 / qa.total_questions
+                END
+            ), 1
+        ) AS average_score,
+        MAX(
+            CASE
+                WHEN qa.total_questions > 0
+                THEN ROUND(
+                    qa.score * 100.0 / qa.total_questions, 1
+                )
+            END
+        ) AS best_score
+    FROM users u
+    LEFT JOIN quiz_attempts qa
+        ON qa.user_id = u.id
+    WHERE u.role = 'student'
+    GROUP BY u.id, u.name, u.email
+    ORDER BY u.name
+    """
+).fetchall()
+
     connection.close()
 
     return render_template(
@@ -1814,9 +2381,128 @@ def admin_dashboard():
         average_score=average_score,
         subject_stats=subject_stats,
         student_performance=student_performance,
-        course_stats=course_stats
+        course_stats=course_stats,
+        student_subject_performance=student_subject_performance
     )
+# ==========================================
+# 21. ADMIN VIEW INDIVIDUAL STUDENT PROFILE
+# ==========================================
 
+@app.route("/admin/student/<int:user_id>")
+def admin_student_detail(user_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session.get("role") != "admin":
+        flash("Access denied. Admin login required.")
+        return redirect(url_for("dashboard"))
+
+    connection = get_db_connection()
+
+    # STUDENT DETAILS
+    student = connection.execute(
+        """
+        SELECT id, name, email, created_at
+        FROM users
+        WHERE id = ? AND role = 'student'
+        """,
+        (user_id,)
+    ).fetchone()
+
+    if not student:
+        connection.close()
+        flash("Student not found.")
+        return redirect(url_for("admin_dashboard"))
+
+    # OVERALL STUDENT STATISTICS
+    stats = connection.execute(
+        """
+        SELECT
+            COUNT(*) AS total_attempts,
+            COALESCE(SUM(score), 0) AS total_score,
+            COALESCE(SUM(total_questions), 0) AS total_questions
+        FROM quiz_attempts
+        WHERE user_id = ?
+        """,
+        (user_id,)
+    ).fetchone()
+
+    if stats["total_questions"] > 0:
+        average_score = round(
+            stats["total_score"] * 100.0 /
+            stats["total_questions"], 1
+        )
+    else:
+        average_score = 0
+
+    # SUBJECT-WISE PERFORMANCE
+    subject_performance = connection.execute(
+        """
+        SELECT
+            s.name AS subject_name,
+            COUNT(qa.id) AS attempts,
+            ROUND(
+                AVG(
+                    CASE
+                        WHEN qa.total_questions > 0
+                        THEN qa.score * 100.0 / qa.total_questions
+                    END
+                ), 1
+            ) AS average_score,
+            MAX(
+                CASE
+                    WHEN qa.total_questions > 0
+                    THEN ROUND(
+                        qa.score * 100.0 / qa.total_questions, 1
+                    )
+                END
+            ) AS best_score
+        FROM subjects s
+        LEFT JOIN quiz_attempts qa
+            ON s.id = qa.subject_id
+            AND qa.user_id = ?
+        GROUP BY s.id, s.name
+        ORDER BY s.name
+        """,
+        (user_id,)
+    ).fetchall()
+
+    # COMPLETE QUIZ HISTORY
+    quiz_history = connection.execute(
+        """
+        SELECT
+            qa.id AS attempt_id,
+            s.name AS subject_name,
+            qa.score,
+            qa.total_questions,
+            ROUND(
+                CASE
+                    WHEN qa.total_questions > 0
+                    THEN qa.score * 100.0 / qa.total_questions
+                    ELSE 0
+                END, 1
+            ) AS percentage,
+            qa.created_at
+        FROM quiz_attempts qa
+        JOIN subjects s
+            ON qa.subject_id = s.id
+        WHERE qa.user_id = ?
+        ORDER BY qa.created_at DESC, qa.id DESC
+        """,
+        (user_id,)
+    ).fetchall()
+
+    connection.close()
+
+    return render_template(
+        "admin_student_detail.html",
+        student=student,
+        stats=stats,
+        average_score=average_score,
+        subject_performance=subject_performance,
+        quiz_history=quiz_history
+    )
 
 # ==========================================
 # 21. ADMIN MARKS COURSE AS COMPLETED

@@ -11,20 +11,28 @@
           href="{{ url_for('static', filename='style.css') }}">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
-            background: #f5f1ff;
+            background: #f7f6fc;
             color: #30264b;
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
         }
 
         .layout {
             display: flex;
             min-height: 100vh;
+            width: 100%;
         }
+
+        /* SIDEBAR */
 
         .sidebar {
             width: 245px;
+            min-width: 245px;
             background: white;
             padding: 30px 20px;
             position: fixed;
@@ -34,6 +42,8 @@
             border-right: 1px solid #eee9f8;
             display: flex;
             flex-direction: column;
+            z-index: 10;
+            box-shadow: 3px 0 15px rgba(50, 30, 90, 0.03);
         }
 
         .logo {
@@ -51,12 +61,14 @@
         }
 
         .nav-links a {
+            display: block;
             padding: 14px;
             border-radius: 10px;
             color: #655c78;
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
+            transition: 0.25s;
         }
 
         .nav-links a:hover,
@@ -65,14 +77,23 @@
             color: #7047c8;
         }
 
+        .nav-links a:hover {
+            transform: translateX(4px);
+        }
+
         .sidebar-bottom {
             margin-top: auto;
             border-top: 1px solid #eee9f8;
             padding-top: 20px;
         }
 
+        /* MAIN CONTENT */
+
         .main {
+            flex: 1;
             width: calc(100% - 245px);
+            min-width: 0;
+            max-width: none !important;
             margin-left: 245px;
             padding: 35px 40px;
         }
@@ -85,12 +106,14 @@
         }
 
         .topbar h1 {
-            font-size: 25px;
+            font-size: 26px;
+            font-weight: 750;
+            margin: 0;
         }
 
         .profile {
-            width: 43px;
-            height: 43px;
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
             background: #e5d9ff;
             color: #7047c8;
@@ -99,14 +122,20 @@
             align-items: center;
             text-decoration: none;
             font-weight: 800;
+            font-size: 18px;
+            flex-shrink: 0;
         }
 
+        /* BANNER */
+
         .banner {
-            background: linear-gradient(120deg, #7047c8, #a184e8);
+            width: 100%;
+            background: linear-gradient(120deg, #6240b5, #9474df);
             color: white;
-            padding: 32px;
-            border-radius: 18px;
-            margin-bottom: 35px;
+            padding: 38px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 25px rgba(112, 71, 200, 0.15);
         }
 
         .banner p {
@@ -115,43 +144,51 @@
         }
 
         .banner h2 {
-            font-size: 27px;
-            margin: 12px 0;
+            font-size: 30px;
+            margin: 14px 0;
         }
 
         .banner .description {
-            font-size: 14px;
-            line-height: 1.7;
+            font-size: 15px;
+            line-height: 1.8;
             letter-spacing: 0;
         }
 
+        /* SECTION HEADING */
+
         .section-heading {
-            margin-bottom: 22px;
+            margin-bottom: 25px;
         }
 
         .section-heading h2 {
-            font-size: 21px;
+            font-size: 23px;
+            margin-bottom: 8px;
+            font-weight: 700;
         }
 
         .section-heading p {
             color: #8b829c;
-            font-size: 13px;
+            font-size: 14px;
         }
+
+        /* SUBJECT GRID */
 
         .subject-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 22px;
+            gap: 24px;
+            width: 100%;
         }
 
         .subject-card {
             background: white;
-            padding: 27px;
-            border-radius: 16px;
+            padding: 30px;
+            border-radius: 18px;
             border: 1px solid #eee9f8;
             border-top: 5px solid #7952d6;
-            box-shadow: 0 5px 20px rgba(60, 40, 100, 0.04);
-            transition: 0.2s;
+            box-shadow: 0 5px 18px rgba(60, 40, 100, 0.05);
+            transition: all 0.25s ease;
+            min-width: 0;
         }
 
         .subject-card:nth-child(4n+2) {
@@ -167,77 +204,95 @@
         }
 
         .subject-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 25px rgba(60, 40, 100, 0.09);
+            transform: translateY(-6px);
+            box-shadow: 0 14px 30px rgba(60, 40, 100, 0.11);
         }
 
         .subject-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
             background: #f0eaff;
             color: #7047c8;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 23px;
+            font-size: 25px;
             font-weight: 800;
-            margin-bottom: 18px;
+            margin-bottom: 22px;
         }
 
         .subject-card h2 {
-            font-size: 19px;
+            font-size: 21px;
             margin-bottom: 12px;
+            color: #30264b;
         }
 
         .subject-card > p {
             color: #817891;
-            font-size: 13px;
-            line-height: 1.7;
+            font-size: 14px;
+            line-height: 1.8;
         }
+
+        /* QUESTION COUNT */
 
         .question-count {
             display: inline-block;
             background: #f5f1ff;
             color: #7047c8 !important;
-            padding: 8px 12px;
-            border-radius: 8px;
+            padding: 9px 14px;
+            border-radius: 9px;
+            border: 1px solid #e9e0ff;
             font-weight: 700;
-            margin: 12px 0 20px;
+            margin: 15px 0 22px;
         }
+
+        /* QUIZ BUTTON */
 
         .quiz-button {
             display: inline-block;
             background: #7047c8;
             color: white;
             text-decoration: none;
-            padding: 12px 19px;
-            border-radius: 8px;
-            font-size: 13px;
+            padding: 13px 21px;
+            border-radius: 9px;
+            font-size: 14px;
             font-weight: 700;
+            transition: 0.2s;
         }
 
         .quiz-button:hover {
             background: #5935a9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(112, 71, 200, 0.2);
         }
+
+        /* EMPTY MESSAGE */
 
         .empty-message {
             background: white;
-            padding: 30px;
-            border-radius: 15px;
+            padding: 40px;
+            border-radius: 16px;
             text-align: center;
             grid-column: 1 / -1;
         }
 
-        @media (max-width: 850px) {
+        .empty-message p {
+            color: #817891;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 1000px) {
             .subject-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 
         @media (max-width: 750px) {
             .sidebar {
                 width: 75px;
+                min-width: 75px;
                 padding: 25px 10px;
             }
 
@@ -261,6 +316,32 @@
                 width: calc(100% - 75px);
                 margin-left: 75px;
                 padding: 25px 18px;
+            }
+
+            .banner {
+                padding: 25px;
+            }
+
+            .banner h2 {
+                font-size: 23px;
+            }
+
+            .subject-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .subject-card {
+                padding: 23px;
+            }
+
+            .subject-card h2 {
+                font-size: 19px;
             }
         }
     </style>
@@ -310,7 +391,6 @@
 
     </aside>
 
-
     <!-- MAIN CONTENT -->
 
     <main class="main">
@@ -323,12 +403,13 @@
 
         </header>
 
+        <!-- BANNER -->
 
         <section class="banner">
 
-            <p>TEST YOUR KNOWLEDGE</p>
+            <p>YOUR LEARNING JOURNEY</p>
 
-            <h2>Learn, Practice and Improve!</h2>
+            <h2>Learn, Practise and Improve!</h2>
 
             <p class="description">
                 Choose your subject, attempt interactive quizzes
@@ -337,6 +418,7 @@
 
         </section>
 
+        <!-- SUBJECTS -->
 
         <section>
 
@@ -347,7 +429,6 @@
                 <p>Select a subject to begin your practice session.</p>
 
             </div>
-
 
             <div class="subject-grid">
 
@@ -379,8 +460,11 @@
                 {% else %}
 
                 <div class="empty-message">
+
                     <h3>No Subjects Available</h3>
+
                     <p>There are currently no subjects to practice.</p>
+
                 </div>
 
                 {% endfor %}

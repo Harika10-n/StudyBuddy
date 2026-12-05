@@ -5,10 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Admin Dashboard | StudyBuddy</title>
+    <title>StudyBuddy | Admin Dashboard</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         * {
@@ -17,153 +19,179 @@
 
         body {
             margin: 0;
-            background: #f5f1ff;
-            color: #30264b;
             font-family: Arial, sans-serif;
-        }
-
-        .layout {
-            display: flex;
-            min-height: 100vh;
+            background: #f5f3fc;
+            color: #30264b;
+            font-size: 15px;
         }
 
         .sidebar {
-            width: 245px;
-            background: white;
-            padding: 30px 20px;
+            width: 225px;
             position: fixed;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            border-right: 1px solid #eee9f8;
+            inset: 0 auto 0 0;
+            background: #251c40;
+            padding: 30px 18px;
             display: flex;
             flex-direction: column;
         }
 
         .logo {
-            color: #7047c8;
+            color: #ffffff;
             font-size: 23px;
-            font-weight: 800;
+            font-weight: bold;
             text-decoration: none;
-            margin: 5px 10px 45px;
+            margin: 5px 8px 45px;
         }
 
         .nav-links {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
 
         .nav-links a {
+            color: #ffffff;
+            text-decoration: none;
             padding: 14px;
             border-radius: 10px;
-            color: #655c78;
-            text-decoration: none;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 600;
         }
 
         .nav-links a:hover,
         .nav-links a.active {
-            background: #f0eaff;
-            color: #7047c8;
+            background: #7047c8;
+            color: #ffffff;
         }
 
         .sidebar-bottom {
             margin-top: auto;
-            border-top: 1px solid #eee9f8;
-            padding-top: 20px;
         }
 
         .main {
-            width: calc(100% - 245px);
-            margin-left: 245px;
-            padding: 35px 40px;
+            margin-left: 225px;
+            padding: 30px 35px;
+            color: #30264b;
         }
 
         .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
 
         .topbar h1 {
-            font-size: 25px;
+            font-size: 27px;
+            color: #30204f;
+            margin: 0;
         }
 
         .admin-badge {
-            background: #e9dfff;
-            color: #7047c8;
+            background: #e5d9ff;
+            color: #51318e;
             padding: 11px 17px;
             border-radius: 20px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .welcome-banner {
-            background: linear-gradient(120deg, #7047c8, #a184e8);
-            color: white;
-            padding: 35px;
-            border-radius: 18px;
-            margin-bottom: 32px;
-        }
-
-        .welcome-banner .eyebrow {
-            font-size: 12px;
-            letter-spacing: 1.5px;
-            font-weight: 700;
-        }
-
-        .welcome-banner h2 {
-            font-size: 28px;
-            margin: 13px 0;
-        }
-
-        .welcome-banner p {
             font-size: 14px;
+            font-weight: bold;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #6338b5, #8b64d9, #b078dc);
+            color: #ffffff;
+            padding: 30px;
+            border-radius: 17px;
+            margin-bottom: 28px;
+        }
+
+        .welcome h2 {
+            color: #ffffff;
+            margin: 0 0 12px;
+            font-size: 26px;
+        }
+
+        .welcome p {
+            color: #ffffff;
+            margin: 0;
+            font-size: 15px;
             line-height: 1.7;
         }
 
         .section-title {
-            font-size: 19px;
-            margin: 30px 0 18px;
-            color: #49366f;
+            font-size: 20px;
+            margin: 30px 0 17px;
+            color: #38235f;
+            font-weight: 700;
         }
 
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
+            gap: 17px;
         }
 
         .stat-card {
-            background: white;
             padding: 23px;
-            border-radius: 14px;
-            border: 1px solid #eee9f8;
-            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
+            border-radius: 15px;
+            color: #ffffff;
+            box-shadow: 0 5px 15px rgba(40, 20, 80, 0.08);
+        }
+
+        .stat-card:nth-child(1) {
+            background: linear-gradient(135deg, #6035b0, #8e65d7);
+        }
+
+        .stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #2474bd, #52a8e3);
+        }
+
+        .stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #ce477c, #ed83a7);
+        }
+
+        .stat-card:nth-child(4) {
+            background: linear-gradient(135deg, #087f75, #37b5a3);
         }
 
         .stat-card h3 {
-            color: #7047c8;
-            font-size: 29px;
+            color: #ffffff;
+            font-size: 30px;
             margin: 0 0 10px;
         }
 
         .stat-card p {
-            color: #827891;
-            font-size: 13px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
             margin: 0;
         }
 
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
         .card {
-            background: white;
-            padding: 25px;
+            background: #ffffff;
+            padding: 23px;
             border-radius: 15px;
-            border: 1px solid #eee9f8;
-            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
-            margin-bottom: 25px;
+            border: 1px solid #e8e0f5;
+            box-shadow: 0 4px 15px rgba(60, 40, 100, 0.05);
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+
+        .card h3 {
+            font-size: 17px;
+            color: #38235f;
+            font-weight: 700;
+            margin: 0 0 18px;
+        }
+
+        .chart-container {
+            height: 260px;
+            position: relative;
         }
 
         .table-container {
@@ -174,135 +202,107 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 450px;
+            min-width: 550px;
         }
 
         th {
-            background: #f3edff;
-            color: #6042a1;
+            background: #eee7ff;
+            color: #493078;
             text-align: left;
-            padding: 16px;
-            font-size: 13px;
+            padding: 15px;
+            font-size: 14px;
+            font-weight: 700;
         }
 
         td {
-            padding: 17px 16px;
-            border-bottom: 1px solid #eee9f8;
-            color: #655c78;
+            padding: 15px;
+            border-bottom: 1px solid #e9e3f2;
             font-size: 14px;
+            color: #403650;
+            line-height: 1.5;
+        }
+
+        tbody tr:hover {
+            background: #faf8ff;
         }
 
         tr:last-child td {
             border-bottom: none;
         }
 
-        .features {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 18px;
-        }
-
-        .subject-card {
-            background: white;
-            padding: 23px;
-            border-radius: 14px;
-            border: 1px solid #eee9f8;
-            box-shadow: 0 5px 20px rgba(60,40,100,0.04);
-        }
-
-        .subject-card h3 {
-            color: #7047c8;
-            margin-top: 0;
-            margin-bottom: 18px;
-        }
-
-        .subject-card p {
-            color: #827891;
-            font-size: 14px;
-            line-height: 1.8;
-        }
-
-        .subject-card strong {
-            color: #49366f;
-        }
-
-        .student-item {
-            padding: 20px 0;
-            border-bottom: 1px solid #eee9f8;
-        }
-
-        .student-item:last-child {
-            border-bottom: none;
-        }
-
-        .student-item h3 {
-            color: #7047c8;
-            font-size: 16px;
-            margin: 0 0 8px;
-        }
-
-        .student-item p {
-            color: #827891;
-            font-size: 13px;
-            margin: 7px 0;
-        }
-
-        .student-item strong {
-            color: #49366f;
-        }
-
         .empty-message {
-            color: #827891;
+            color: #625773;
             font-size: 14px;
-            padding: 12px 0;
         }
 
-        @media (max-width: 1000px) {
+        .student-link {
+            color: #7047c8;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .student-link:hover {
+            color: #4d2b91;
+            text-decoration: underline;
+        }
+
+        @media(max-width: 1050px) {
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
-        @media (max-width: 750px) {
+        @media(max-width: 650px) {
             .sidebar {
-                width: 75px;
-                padding: 25px 10px;
+                width: 70px;
+                padding: 20px 7px;
             }
 
             .logo {
                 font-size: 0;
-                margin: 5px auto 35px;
+                text-align: center;
+                margin: 10px 0 30px;
             }
 
             .logo::after {
                 content: "SB";
-                font-size: 22px;
+                font-size: 20px;
             }
 
             .nav-links a {
                 font-size: 0;
                 text-align: center;
-                padding: 14px 5px;
+                padding: 13px 4px;
             }
 
             .main {
-                width: calc(100% - 75px);
-                margin-left: 75px;
-                padding: 25px 15px;
+                margin-left: 70px;
+                padding: 20px 12px;
             }
 
-            .features {
-                grid-template-columns: 1fr;
-            }
-
-            .welcome-banner {
-                padding: 25px;
-            }
-        }
-
-        @media (max-width: 450px) {
             .stats-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr 1fr;
+                gap: 9px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h3 {
+                font-size: 23px;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .welcome {
+                padding: 22px;
             }
         }
     </style>
@@ -311,256 +311,454 @@
 
 <body>
 
-<div class="layout">
+<aside class="sidebar">
 
-    <!-- SIDEBAR -->
+    <a href="{{ url_for('admin_dashboard') }}" class="logo">
+        StudyBuddy
+    </a>
 
-    <aside class="sidebar">
+    <nav class="nav-links">
 
-        <a href="{{ url_for('admin_dashboard') }}" class="logo">
-            StudyBuddy Admin
+        <a href="{{ url_for('admin_dashboard') }}" class="active">
+            ▦ Admin Overview
         </a>
 
-        <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}">
+            ▣ Student Dashboard
+        </a>
 
-            <a href="{{ url_for('admin_dashboard') }}" class="active">
-                ▦ Admin Overview
-            </a>
+    </nav>
 
-            <a href="{{ url_for('dashboard') }}">
-                ▣ Student Dashboard
-            </a>
+    <div class="sidebar-bottom nav-links">
+        <a href="{{ url_for('logout') }}">↪ Logout</a>
+    </div>
 
-        </nav>
+</aside>
 
-        <div class="sidebar-bottom">
 
-            <nav class="nav-links">
+<main class="main">
 
-                <a href="{{ url_for('logout') }}">
-                    ↪ Logout
-                </a>
+    <header class="topbar">
 
-            </nav>
+        <h1>Admin Dashboard</h1>
+
+        <span class="admin-badge">
+            Administrator
+        </span>
+
+    </header>
+
+
+    <section class="welcome">
+
+        <h2>Welcome to StudyBuddy Admin!</h2>
+
+        <p>
+            Track student activity, quiz performance and subject
+            participation through your learning analytics dashboard.
+        </p>
+
+    </section>
+
+
+    <h2 class="section-title">Platform Overview</h2>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <h3>{{ total_students }}</h3>
+            <p>Total Students</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ total_subjects }}</h3>
+            <p>Total Subjects</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ total_quiz_attempts }}</h3>
+            <p>Total Quiz Attempts</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ average_score }}%</h3>
+            <p>Average Quiz Score</p>
+        </div>
+
+    </section>
+
+
+    <h2 class="section-title">Quiz Analytics</h2>
+
+    <section class="charts-grid">
+
+        <div class="card">
+            <h3>Subject-wise Quiz Attempts</h3>
+
+            <div class="chart-container">
+                <canvas id="attemptsChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Average Score by Subject</h3>
+
+            <div class="chart-container">
+                <canvas id="scoresChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Student Performance Comparison</h3>
+
+            <div class="chart-container">
+                <canvas id="studentChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Subject Participation Overview</h3>
+
+            <div class="chart-container">
+                <canvas id="participationChart"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+
+    <h2 class="section-title">Course-wise Enrolment Statistics</h2>
+
+    <section class="card">
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Course Name</th>
+                        <th>Enrolled Students</th>
+                        <th>Completed Students</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for course in course_stats %}
+
+                    <tr>
+                        <td>{{ course.course_name }}</td>
+                        <td>{{ course.enrolled_students }}</td>
+                        <td>{{ course.completed_students }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="3">No course enrolment data available.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
 
         </div>
 
-    </aside>
+    </section>
 
 
-    <!-- MAIN CONTENT -->
+    <h2 class="section-title">Individual Student Quiz Analytics</h2>
 
-    <main class="main">
+    <section class="card">
 
-        <header class="topbar">
+        <div class="table-container">
 
-            <h1>Admin Dashboard</h1>
+            <table>
 
-            <span class="admin-badge">
-                Administrator
-            </span>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Total Attempts</th>
+                        <th>Average Score</th>
+                        <th>Best Score</th>
+                    </tr>
+                </thead>
 
-        </header>
+                <tbody>
 
+                    {% for item in student_subject_performance %}
 
-        <!-- WELCOME BANNER -->
+                    <tr>
 
-        <section class="welcome-banner">
+                        <td>
+                            <a href="{{ url_for('admin_student_detail', user_id=item.user_id) }}"
+                               class="student-link">
+                                {{ item.name }}
+                            </a>
+                        </td>
 
-            <p class="eyebrow">ADMINISTRATION PANEL</p>
+                        <td>{{ item.email }}</td>
 
-            <h2>Welcome to StudyBuddy Admin</h2>
+                        <td>{{ item.attempts }}</td>
 
-            <p>
-                Monitor student participation, course enrolments,
-                subject activity and overall learning performance
-                from one place.
-            </p>
+                        <td>
+                            {{ item.average_score if item.average_score is not none else 'N/A' }}{% if item.average_score is not none %}%{% endif %}
+                        </td>
 
-        </section>
+                        <td>
+                            {{ item.best_score if item.best_score is not none else 'N/A' }}{% if item.best_score is not none %}%{% endif %}
+                        </td>
 
+                    </tr>
 
-        <!-- PLATFORM OVERVIEW -->
+                    {% else %}
 
-        <h2 class="section-title">Platform Overview</h2>
+                    <tr>
+                        <td colspan="5">No student data available.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
 
-        <section class="stats-grid">
+    </section>
 
-            <div class="stat-card">
+</main>
 
-                <h3>{{ total_students }}</h3>
 
-                <p>Total Students</p>
+<script>
 
-            </div>
+const subjectLabels = [
+    {% for item in subject_stats %}
+        {{ item.subject_name|tojson }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
 
+const attemptData = [
+    {% for item in subject_stats %}
+        {{ item.attempt_count }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
 
-            <div class="stat-card">
-
-                <h3>{{ total_subjects }}</h3>
-
-                <p>Total Subjects</p>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <h3>{{ total_quiz_attempts }}</h3>
-
-                <p>Total Quiz Attempts</p>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <h3>{{ average_score }}%</h3>
-
-                <p>Average Quiz Score</p>
-
-            </div>
-
-        </section>
-
-
-        <!-- COURSE ENROLMENT -->
-
-        <h2 class="section-title">
-            Course-wise Enrolment Statistics
-        </h2>
-
-        <section class="card">
-
-            <div class="table-container">
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-                            <th>Course Name</th>
-                            <th>Enrolled Students</th>
-                            <th>Completed Students</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        {% for course in course_stats %}
-
-                        <tr>
-
-                            <td>{{ course.course_name }}</td>
-
-                            <td>{{ course.enrolled_students }}</td>
-
-                            <td>{{ course.completed_students }}</td>
-
-                        </tr>
-
-                        {% else %}
-
-                        <tr>
-
-                            <td colspan="3">
-                                No course enrolment data available.
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
-
-        <!-- SUBJECT PARTICIPATION -->
-
-        <h2 class="section-title">
-            Subject-wise Participation
-        </h2>
-
-        <section class="features">
-
-            {% for subject in subject_stats %}
-
-            <div class="subject-card">
-
-                <h3>{{ subject.subject_name }}</h3>
-
-                <p>
-                    Students Participated:
-                    <strong>{{ subject.student_count }}</strong>
-                </p>
-
-                <p>
-                    Total Quiz Attempts:
-                    <strong>{{ subject.attempt_count }}</strong>
-                </p>
-
-            </div>
-
-            {% else %}
-
-            <div class="card">
-                <p class="empty-message">
-                    No subject participation data available.
-                </p>
-            </div>
-
-            {% endfor %}
-
-        </section>
-
-
-        <!-- STUDENT PERFORMANCE -->
-
-        <h2 class="section-title">
-            Student Performance
-        </h2>
-
-        <section class="card">
-
-            {% for student in student_performance %}
-
-            <div class="student-item">
-
-                <h3>{{ student.name }}</h3>
-
-                <p>{{ student.email }}</p>
-
-                <p>
-                    Quiz Attempts:
-                    <strong>{{ student.attempt_count }}</strong>
-                </p>
-
-                <p>
-                    Average Score:
-                    <strong>{{ student.average_score or 0 }}%</strong>
-                </p>
-
-            </div>
-
-            {% else %}
-
-            <p class="empty-message">
-                No student quiz activity available.
-            </p>
-
-            {% endfor %}
-
-        </section>
-
-    </main>
-
-</div>
+const scoreData = [
+    {% for item in subject_stats %}
+        {{ item.average_score or 0 }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const studentLabels = [
+    {% for student in student_performance %}
+        {{ student.name|tojson }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const studentScores = [
+    {% for student in student_performance %}
+        {{ student.average_score or 0 }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const chartColors = [
+    '#7047c8',
+    '#3185cf',
+    '#e46c9a',
+    '#159e91',
+    '#f0ad4e',
+    '#8b70d6'
+];
+
+const commonOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+        legend: {
+            labels: {
+                color: '#30264b',
+                font: {
+                    size: 12,
+                    weight: 'bold'
+                }
+            }
+        }
+    }
+};
+
+
+new Chart(document.getElementById('attemptsChart'), {
+
+    type: 'doughnut',
+
+    data: {
+        labels: subjectLabels,
+
+        datasets: [{
+            data: attemptData,
+            backgroundColor: chartColors,
+            borderColor: '#ffffff',
+            borderWidth: 3
+        }]
+    },
+
+    options: {
+        ...commonOptions,
+        cutout: '60%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    color: '#30264b',
+                    padding: 15,
+                    font: {
+                        size: 12,
+                        weight: 'bold'
+                    }
+                }
+            }
+        }
+    }
+
+});
+
+
+new Chart(document.getElementById('scoresChart'), {
+
+    type: 'bar',
+
+    data: {
+        labels: subjectLabels,
+
+        datasets: [{
+            label: 'Average Score (%)',
+            data: scoreData,
+            backgroundColor: chartColors,
+            borderRadius: 7,
+            barThickness: 22
+        }]
+    },
+
+    options: {
+        ...commonOptions,
+        indexAxis: 'y',
+
+        scales: {
+            x: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                    color: '#403650'
+                }
+            },
+
+            y: {
+                ticks: {
+                    color: '#403650'
+                }
+            }
+        },
+
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+
+});
+
+
+new Chart(document.getElementById('studentChart'), {
+
+    type: 'line',
+
+    data: {
+        labels: studentLabels,
+
+        datasets: [{
+            label: 'Average Score (%)',
+            data: studentScores,
+            borderColor: '#7047c8',
+            backgroundColor: 'rgba(112, 71, 200, 0.18)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointBackgroundColor: '#e46c9a'
+        }]
+    },
+
+    options: {
+        ...commonOptions,
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                    color: '#403650'
+                }
+            },
+
+            x: {
+                ticks: {
+                    color: '#403650'
+                }
+            }
+        }
+    }
+
+});
+
+
+new Chart(document.getElementById('participationChart'), {
+
+    type: 'radar',
+
+    data: {
+        labels: subjectLabels,
+
+        datasets: [{
+            label: 'Quiz Attempts',
+            data: attemptData,
+            backgroundColor: 'rgba(49, 133, 207, 0.2)',
+            borderColor: '#3185cf',
+            pointBackgroundColor: '#7047c8',
+            borderWidth: 2
+        }]
+    },
+
+    options: {
+        ...commonOptions,
+
+        scales: {
+            r: {
+                beginAtZero: true,
+
+                pointLabels: {
+                    color: '#403650',
+                    font: {
+                        size: 12,
+                        weight: 'bold'
+                    }
+                },
+
+                ticks: {
+                    color: '#403650',
+                    backdropColor: 'transparent'
+                }
+            }
+        }
+    }
+
+});
+
+</script>
 
 </body>
 </html>
