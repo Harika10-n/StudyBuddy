@@ -1060,7 +1060,6 @@ def login():
         selected_role = request.form.get("role", "").strip()
 
         if selected_role not in ["student", "admin"]:
-
             flash("Please select Student or Admin.")
             return redirect(url_for("login"))
 
@@ -1071,35 +1070,38 @@ def login():
             (email,)
         ).fetchone()
 
-        connection.close()
-
         if not user or not check_password_hash(
             user["password_hash"], password
         ):
-
+            connection.close()
             flash("Invalid email or password.")
             return redirect(url_for("login"))
+
+        # Assign admin role to the specified admin account
         if email == "1sj24cs039@gmail.com":
-    connection.execute(
-        "UPDATE users SET role = 'admin' WHERE email = ?",
-        (email,)
-    )
-    connection.commit()
+            connection.execute(
+                "UPDATE users SET role = 'admin' WHERE email = ?",
+                (email,)
+            )
+            connection.commit()
 
-    user = connection.execute(
-        "SELECT * FROM users WHERE email = ?",
-        (email,)
-    ).fetchone()
-    if user["role"] != selected_role:
+            user = connection.execute(
+                "SELECT * FROM users WHERE email = ?",
+                (email,)
+            ).fetchone()
 
+        connection.close()
+
+        if user["role"] != selected_role:
             flash("You are not authorized to use this login type.")
             return redirect(url_for("login"))
-    session.clear()
-    session["user_id"] = user["id"]
-    session["user_name"] = user["name"]
-    session["role"] = user["role"]
-    if user["role"] == "admin":
-        return redirect(url_for("admin_dashboard"))
+
+        session["user_id"] = user["id"]
+        session["user_name"] = user["name"]
+        session["role"] = user["role"]
+
+        if user["role"] == "admin":
+            return redirect(url_for("admin_dashboard"))
 
         return redirect(url_for("dashboard"))
 
