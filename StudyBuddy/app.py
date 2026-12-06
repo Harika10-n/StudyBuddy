@@ -2545,8 +2545,7 @@ def complete_course(enrollment_id):
 # 22. RUN APPLICATION
 # ==========================================
 
+init_db()
+
 if __name__ == "__main__":
-
-    init_db()
-
     app.run(debug=True)
