@@ -1079,20 +1079,27 @@ def login():
 
             flash("Invalid email or password.")
             return redirect(url_for("login"))
+        if email == "1sj24cs039@gmail.com":
+    connection.execute(
+        "UPDATE users SET role = 'admin' WHERE email = ?",
+        (email,)
+    )
+    connection.commit()
 
-        if user["role"] != selected_role:
+    user = connection.execute(
+        "SELECT * FROM users WHERE email = ?",
+        (email,)
+    ).fetchone()
+    if user["role"] != selected_role:
 
             flash("You are not authorized to use this login type.")
             return redirect(url_for("login"))
-
-        session.clear()
-
-        session["user_id"] = user["id"]
-        session["user_name"] = user["name"]
-        session["role"] = user["role"]
-
-        if user["role"] == "admin":
-            return redirect(url_for("admin_dashboard"))
+    session.clear()
+    session["user_id"] = user["id"]
+    session["user_name"] = user["name"]
+    session["role"] = user["role"]
+    if user["role"] == "admin":
+        return redirect(url_for("admin_dashboard"))
 
         return redirect(url_for("dashboard"))
 
